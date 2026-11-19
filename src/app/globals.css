@@ -1,9 +1,47 @@
 @import "tailwindcss";
 
-@theme inline {
-  --font-sans: var(--font-geist-sans);
+@theme {
+  --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  /* Timecodes and counts only. */
+  --font-mono: var(--font-jetbrains), ui-monospace, Menlo, monospace;
+
+  /* Light and sober, after topocontabil.com.br: slate ink on white, one deep green. */
+  --color-canvas: #f8fafc;
+  --color-surface: #ffffff;
+  --color-line: #e2e8f0;
+  --color-ink: #0f172a;
+  --color-ink-soft: #475569;
+  --color-brand: #00624e;
+  --color-brand-strong: #004c3c;
+  --color-brand-bright: #008465;
+  --color-brand-wash: #eaf8f3;
+  /* The box drawn around a click: amber stands out on blue and white ERP screens, green would not. */
+  --color-mark: #f59e0b;
+  --color-fail: #b42318;
+  --color-fail-wash: #fef2f2;
+}
+
+html {
+  background: var(--color-canvas);
+  color-scheme: light;
 }
 
 body {
-  font-family: var(--font-sans), system-ui, sans-serif;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand-bright);
+  outline-offset: 2px;
+}
+
+/* Frame ticks on the progress timeline, like a video scrubber. */
+.timeline-ticks {
+  background-image: repeating-linear-gradient(
+    to right,
+    var(--color-line) 0 1px,
+    transparent 1px 12px
+  );
 }
