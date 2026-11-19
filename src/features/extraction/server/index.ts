@@ -1,1 +1,2 @@
-export { ExtractionError, extractSteps } from "./gemini";
+export { describeFailure, ExtractionError } from "./errors";
+export { extractSteps } from "./gemini";
