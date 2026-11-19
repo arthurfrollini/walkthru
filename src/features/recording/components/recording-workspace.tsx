@@ -10,6 +10,7 @@ import { useConfirmLeave } from "@/shared/hooks/use-confirm-leave";
 import { Button } from "@/shared/ui/button";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { useRecording } from "../hooks/use-recording";
+import { DonePanel } from "./done-panel";
 import { ProcessingPanel } from "./processing-panel";
 import { ResumeCard } from "./resume-card";
 import { StartOverButton } from "./start-over-button";
@@ -35,6 +36,8 @@ export function RecordingWorkspace({ art }: Props) {
 }
 
 const SCRIPT_PATH = "/script";
+// Long enough to see the check draw itself before the editor takes over.
+const DONE_MS = 1200;
 
 // The native history API updates usePathname without a navigation, so the page, its mutations
 // and the video stay mounted while the address follows the work.
@@ -49,10 +52,12 @@ function Flow({ art }: Props) {
 
   const [uploadOpen, setUploadOpen] = useState(false);
   const [confirmingStop, setConfirmingStop] = useState(false);
+  // True for the short "Done" moment between the analysis and the editor.
+  const [done, setDone] = useState(false);
 
   const onScript = pathname === SCRIPT_PATH;
   const open = onScript ? Boolean(script) : uploadOpen || Boolean(phase);
-  const view = onScript && script ? "editor" : phase ? "processing" : "upload";
+  const view = onScript && script ? "editor" : done ? "done" : phase ? "processing" : "upload";
 
   // /script with nothing to show (no draft, or it was cleared elsewhere) falls back to the landing.
   useEffect(() => {
@@ -60,10 +65,12 @@ function Flow({ art }: Props) {
   }, [onScript, recording.restoring, script, phase]);
 
   async function run(work: Promise<boolean>) {
-    if (await work) {
-      setUploadOpen(false);
-      go(SCRIPT_PATH);
-    }
+    if (!(await work)) return;
+    setDone(true);
+    await new Promise((resolve) => setTimeout(resolve, DONE_MS));
+    setDone(false);
+    setUploadOpen(false);
+    go(SCRIPT_PATH);
   }
 
   function requestClose() {
@@ -84,7 +91,7 @@ function Flow({ art }: Props) {
       <div role="status" aria-live="polite" className="sr-only">
         {recording.restoring && "Restoring your last test script."}
         {phase && ANNOUNCEMENTS[phase.phase]}
-        {capture.isSuccess && script && `Test script ready with ${script.steps.length} steps.`}
+        {done && script && `Done. ${script.steps.length} steps ready to review.`}
       </div>
 
       <Welcome
@@ -97,7 +104,15 @@ function Flow({ art }: Props) {
         open={open}
         onRequestClose={requestClose}
         expanded={view === "editor"}
-        title={view === "editor" ? "Test script" : view === "processing" ? "Analyzing the recording" : "Upload a screen recording"}
+        title={
+          view === "editor"
+            ? "Test script"
+            : view === "done"
+              ? "Analysis complete"
+              : view === "processing"
+                ? "Analyzing the recording"
+                : "Upload a screen recording"
+        }
         hideTitle={view === "editor"}
         description={view === "upload" ? "One process per video. The analysis starts as soon as you drop it." : undefined}
       >
@@ -116,6 +131,8 @@ function Flow({ art }: Props) {
             <UploadZone onPick={(file) => run(recording.start(file))} />
           </div>
         )}
+
+        {view === "done" && <DonePanel />}
 
         {phase && (
           <ProcessingPanel phase={phase.phase} since={phase.since} startedAt={recording.startedAt} />

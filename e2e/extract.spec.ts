@@ -48,7 +48,7 @@ test("shows the server's error and lets the user try again", async ({ page }) =>
   await expect(steps(page)).toHaveCount(3);
 });
 
-test("while it works, shows the video, the time so far, and then says when the script is ready", async ({ page }) => {
+test("while it works, shows the video and the time so far, then says Done before opening the script", async ({ page }) => {
   await page.route("/api/extract", async (route) => {
     await new Promise((r) => setTimeout(r, 1500));
     await route.continue();
@@ -59,6 +59,8 @@ test("while it works, shows the video, the time so far, and then says when the s
   await expect(page.getByText("recording.mp4")).toBeVisible();
   await expect(page.getByText("It usually takes 20 to 60.")).toBeVisible();
   await expect(page.getByRole("progressbar", { name: "Analysis progress" })).toBeVisible();
-  await expect(page.getByRole("status")).toContainText("Test script ready with 3 steps.");
+  await expect(page.getByRole("status")).toContainText("Done. 3 steps ready to review.");
+  await expect(page.getByRole("dialog", { name: "Analysis complete" })).toBeVisible();
+  await expect(page).toHaveURL(/\/script$/);
   await expect(page.getByText("recording.mp4")).toBeHidden();
 });
