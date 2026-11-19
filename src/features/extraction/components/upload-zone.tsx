@@ -27,6 +27,11 @@ export function UploadZone({ onPick }: Props) {
       <button type="button" className="rounded bg-black px-4 py-2 text-white" onClick={() => input.current?.click()}>
         Choose a video
       </button>
+      <ul className="mx-auto mt-4 max-w-md list-disc text-left text-sm text-gray-600">
+        <li>Record one process from start to finish.</li>
+        <li>Pause for a second after each click, so every step gets a clear screenshot.</li>
+        <li>MP4, MOV or WebM. On a Mac: QuickTime Player, File, New Screen Recording.</li>
+      </ul>
       <input
         ref={input}
         type="file"
