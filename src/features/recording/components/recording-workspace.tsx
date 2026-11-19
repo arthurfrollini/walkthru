@@ -57,7 +57,16 @@ function Flow({ art }: Props) {
 
   const onScript = pathname === SCRIPT_PATH;
   const open = onScript ? Boolean(script) : uploadOpen || Boolean(phase);
-  const view = onScript && script ? "editor" : done ? "done" : phase ? "processing" : "upload";
+  const view =
+    onScript && script
+      ? "editor"
+      : done
+        ? "done"
+        : phase
+          ? "processing"
+          : recording.noSteps !== null
+            ? "empty"
+            : "upload";
 
   // /script with nothing to show (no draft, or it was cleared elsewhere) falls back to the landing.
   useEffect(() => {
@@ -109,6 +118,8 @@ function Flow({ art }: Props) {
             ? "Test script"
             : view === "done"
               ? "Analysis complete"
+              : view === "empty"
+                ? "No steps found"
               : view === "processing"
                 ? "Analyzing the recording"
                 : "Upload a screen recording"
@@ -134,18 +145,27 @@ function Flow({ art }: Props) {
 
         {view === "done" && <DonePanel />}
 
+        {view === "empty" && (
+          <div className="grid justify-items-start gap-4">
+            <div role="alert" className="w-full rounded-xl border border-mark/40 bg-mark/10 p-4">
+              <p className="font-medium">The AI could not find any steps in this video.</p>
+              {recording.noSteps && <p className="text-ink-soft">{recording.noSteps}</p>}
+            </div>
+            <p className="text-sm text-ink-soft">
+              Record one process in a business application, with the clicks on screen, then upload it again.
+            </p>
+            <Button variant="primary" onClick={startOver}>
+              Start over
+            </Button>
+          </div>
+        )}
+
         {phase && (
           <ProcessingPanel phase={phase.phase} since={phase.since} startedAt={recording.startedAt} />
         )}
 
         {view === "editor" && (
           <div className="grid gap-4">
-            {recording.noSteps !== null && (
-              <div role="alert" className="rounded-xl border border-mark/40 bg-mark/10 p-4">
-                <p className="font-medium">No steps found.</p>
-                {recording.noSteps && <p className="text-ink-soft">{recording.noSteps}</p>}
-              </div>
-            )}
             <ScriptEditor
               actions={
                 <>

@@ -40,7 +40,7 @@ test("asks before deleting a step", async ({ page }) => {
   await expect(actions(page).first()).toHaveValue('Type "Screws" in "Product"');
 });
 
-test("explains an empty result and lets the user write steps by hand", async ({ page }) => {
+test("an empty result is an error: it explains why, offers Start over and saves nothing", async ({ page }) => {
   await page.route("/api/extract", (route) =>
     route.fulfill({
       contentType: "application/x-ndjson",
@@ -53,10 +53,17 @@ test("explains an empty result and lets the user write steps by hand", async ({ 
   );
   await page.goto("/");
   await upload(page, "recording.mp4");
-  await expect(page.getByRole("alert").filter({ hasText: "No steps found." }).filter({ hasText: "The video shows a static slide." })).toBeVisible();
 
-  await page.getByRole("button", { name: "Add a step" }).click();
-  await expect(steps(page)).toHaveCount(1);
+  const dialog = page.getByRole("dialog", { name: "No steps found" });
+  await expect(dialog.getByRole("alert")).toContainText("The video shows a static slide.");
+  await expect(page).toHaveURL(/\/$/);
+
+  await dialog.getByRole("button", { name: "Start over" }).click();
+  await expect(page.getByRole("dialog", { name: "Upload a screen recording" })).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Upload a recording" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Test script in progress" })).toBeHidden();
 });
 
 test("drags a step to a new place by its handle, or moves it with the arrow keys there", async ({ page }) => {

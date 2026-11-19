@@ -65,18 +65,22 @@ export function useRecording() {
     dispatch({ type: "clear" });
   }
 
-  /** Runs the whole flow; true once the script is in the editor. */
+  /**
+   * Runs the whole flow; true once the script is in the editor. Nothing is stored until there is
+   * a script with steps: a failed or empty analysis leaves no draft behind.
+   */
   async function start(file: File): Promise<boolean> {
     await reset();
     const loaded = await probe.mutateAsync(file).catch(() => null);
     if (!loaded) return false;
-    await storage.startNew(file);
     const result = await extraction.mutateAsync(loaded.file).catch(() => null);
-    if (!result) return false;
-    return capture.mutateAsync({ video: loaded, extraction: result }).then(
+    if (!result || result.steps.length === 0) return false;
+    const captured = await capture.mutateAsync({ video: loaded, extraction: result }).then(
       () => true,
       () => false,
     );
+    if (captured) await storage.startNew(file);
+    return captured;
   }
 
   return {
