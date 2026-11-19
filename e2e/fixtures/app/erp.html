@@ -1,0 +1,32 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Acme ERP</title>
+<style>
+body{font-family:system-ui;margin:0;background:#f4f6f8}
+header{background:#1f3a5f;color:#fff;padding:12px 20px;font-size:20px}
+nav{display:flex;gap:8px;padding:10px 20px;background:#e3e8ef}
+nav button,.btn{padding:8px 14px;border:1px solid #9aa;background:#fff;border-radius:4px;font-size:15px;cursor:pointer}
+.btn.primary{background:#2463eb;color:#fff;border-color:#2463eb}
+main{padding:20px}
+label{display:block;margin:12px 0 4px}
+input,select{padding:8px;font-size:15px;width:280px}
+.toast{margin-top:16px;padding:12px;background:#d1fadf;border:1px solid #39a96b;display:none}
+#form{display:none;background:#fff;padding:20px;border:1px solid #ccd;max-width:420px}
+</style></head>
+<body>
+<header>Acme ERP</header>
+<nav><button>Home</button><button id="purchasing">Purchasing</button><button>Inventory</button><button>Reports</button></nav>
+<main>
+  <div id="list"><h2>Purchase orders</h2><p>No purchase orders yet.</p><button class="btn primary" id="new">New purchase order</button></div>
+  <div id="form"><h2>New purchase order</h2>
+    <label for="supplier">Supplier</label><select id="supplier"><option value="">Select…</option><option>Bolt &amp; Nut Co.</option><option>Steel Works</option></select>
+    <label for="product">Product</label><input id="product">
+    <label for="qty">Quantity</label><input id="qty" type="number">
+    <p><button class="btn primary" id="save">Save</button></p>
+    <div class="toast" id="toast">Purchase order PO-1001 created.</div>
+  </div>
+</main>
+<script>
+document.getElementById('new').onclick=()=>{list.style.display='none';form.style.display='block'};
+document.getElementById('save').onclick=()=>{toast.style.display='block'};
+</script>
+</body></html>
