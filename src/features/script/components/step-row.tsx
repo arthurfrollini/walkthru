@@ -2,8 +2,9 @@
 
 import type { KeyboardEvent } from "react";
 import { useScriptDispatch } from "../context/script-context";
-import { formatTime, type Step } from "../lib/steps";
+import type { Step } from "../lib/steps";
 import { StepActions } from "./step-actions";
+import { StepScreenshot } from "./step-screenshot";
 
 type Props = { step: Step; index: number; isLast: boolean };
 
@@ -19,6 +20,8 @@ export function StepRow({ step, index, isLast }: Props) {
   // Alt+Up/Down moves the step from any of its fields; focus stays in the field that was moved.
   function onKeyDown(event: KeyboardEvent<HTMLLIElement>) {
     if (!event.altKey || (event.key !== "ArrowUp" && event.key !== "ArrowDown")) return;
+    // Key events bubble here from the frame picker's portal too; only the row's own fields count.
+    if (!event.currentTarget.contains(event.target as Node)) return;
     event.preventDefault();
     const focused = document.activeElement as HTMLElement | null;
     dispatch({ type: "moveStep", id: step.id, by: event.key === "ArrowUp" ? -1 : 1 });
@@ -31,23 +34,7 @@ export function StepRow({ step, index, isLast }: Props) {
       aria-label={`Step ${index + 1}`}
       onKeyDown={onKeyDown}
     >
-      <figure>
-        {step.screenshot ? (
-          // eslint-disable-next-line @next/next/no-img-element -- data URL taken in the browser
-          <img
-            src={step.screenshot}
-            alt={`Screenshot for step ${index + 1} at ${formatTime(step.time)}`}
-            className="w-full rounded border"
-          />
-        ) : (
-          <div className="flex aspect-video items-center justify-center rounded border text-sm text-gray-500">
-            No screenshot
-          </div>
-        )}
-        <figcaption className="mt-1 text-sm text-gray-500">
-          Step {index + 1} at {formatTime(step.time)}
-        </figcaption>
-      </figure>
+      <StepScreenshot step={step} number={index + 1} />
       <div className="grid gap-2">
         <StepActions id={step.id} number={index + 1} isFirst={index === 0} isLast={isLast} />
         {FIELDS.map(([field, label]) => (
