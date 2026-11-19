@@ -2,6 +2,7 @@ import "server-only";
 import { GoogleGenAI, FileState, createPartFromUri } from "@google/genai";
 import { extractionJsonSchema, extractionSchema, type Extraction } from "../lib/schema";
 import type { Stage } from "../types";
+import { ExtractionError } from "./errors";
 import { fakeExtraction } from "./fake";
 
 export const MODEL = process.env.GEMINI_MODEL ?? "gemini-3.8-flash";
@@ -32,7 +33,6 @@ title: a short name for the whole process, e.g. "Create a purchase order".
 If the video is not a screen recording of someone using software, or shows no actions, set isScreenRecording
 accordingly, return no steps and explain why in problem.`;
 
-export class ExtractionError extends Error {}
 
 export async function extractSteps(
   video: Blob,
@@ -89,7 +89,13 @@ export async function extractSteps(
 
     const text = response.text;
     if (!text) throw new ExtractionError("Gemini returned an empty answer. Try again.");
-    const parsed = extractionSchema.safeParse(JSON.parse(text));
+    let json: unknown;
+    try {
+      json = JSON.parse(text);
+    } catch {
+      throw new ExtractionError("Gemini returned steps in an unexpected shape. Try again.");
+    }
+    const parsed = extractionSchema.safeParse(json);
     if (!parsed.success) throw new ExtractionError("Gemini returned steps in an unexpected shape. Try again.");
     return parsed.data;
   } finally {

@@ -6,6 +6,8 @@ export type LoadedVideo = VideoInfo & { file: File; url: string };
 
 export class VideoProblem extends Error {}
 
+const OPEN_TIMEOUT_MS = 15_000;
+
 export function checkFile(file: File): void {
   if (!file.type.startsWith("video/")) throw new VideoProblem(`"${file.name}" is not a video. Choose a screen recording (MP4, MOV or WebM).`);
   if (file.size > MAX_VIDEO_BYTES) throw new VideoProblem("This video is larger than 500 MB. Trim it or record a shorter one.");
@@ -20,7 +22,12 @@ export async function probeVideo(file: File, url: string): Promise<VideoInfo> {
   video.src = url;
 
   await new Promise<void>((resolve, reject) => {
-    video.onloadedmetadata = () => resolve();
+    // A file the browser can neither read nor reject would otherwise leave "Checking" up forever.
+    const timer = setTimeout(() => reject(new VideoProblem("This video takes too long to open. Export it as MP4 and try again.")), OPEN_TIMEOUT_MS);
+    video.onloadedmetadata = () => {
+      clearTimeout(timer);
+      resolve();
+    };
     video.onerror = () => reject(new VideoProblem("This video cannot be played. Check that it opens on your computer, or export it as MP4."));
   });
 

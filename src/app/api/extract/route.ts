@@ -1,5 +1,5 @@
 import type { ExtractEvent } from "@/features/extraction";
-import { ExtractionError, extractSteps } from "@/features/extraction/server";
+import { describeFailure, extractSteps } from "@/features/extraction/server";
 import { MAX_VIDEO_BYTES } from "@/shared/lib/limits";
 
 export const maxDuration = 300;
@@ -26,9 +26,7 @@ export async function POST(request: Request) {
       } catch (error) {
         if (request.signal.aborted) return;
         console.error("extract failed", error);
-        const message =
-          error instanceof ExtractionError ? error.message : "Something went wrong while analyzing the video. Try again.";
-        send({ type: "error", message });
+        send({ type: "error", message: describeFailure(error) });
       } finally {
         if (!request.signal.aborted) controller.close();
       }
