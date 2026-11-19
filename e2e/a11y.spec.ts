@@ -51,3 +51,9 @@ test("buttons show the pointer cursor", async ({ page }) => {
   const cursor = await page.getByRole("button", { name: "Upload a recording" }).evaluate((el) => getComputedStyle(el).cursor);
   expect(cursor).toBe("pointer");
 });
+
+test("drag handles show the open hand", async ({ page }) => {
+  await loadScript(page);
+  const cursor = await page.getByRole("button", { name: /Drag to reorder step 1/ }).evaluate((el) => getComputedStyle(el).cursor);
+  expect(cursor).toBe("grab");
+});
