@@ -1,7 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { resolve } from "node:path";
-
-const fixture = (name: string) => resolve(__dirname, "fixtures", name);
+import { fixture } from "./support";
 
 test("turns a recording into steps with screenshots", async ({ page }) => {
   await page.goto("/");
@@ -12,7 +10,7 @@ test("turns a recording into steps with screenshots", async ({ page }) => {
   const steps = page.getByRole("listitem");
   await expect(steps).toHaveCount(3);
   await expect(page.getByLabel("Test script title")).toHaveValue("Create a purchase order");
-  await expect(steps.first().getByLabel("Action")).toHaveValue('Click "New order"');
+  await expect(steps.first().getByLabel("Action", { exact: true })).toHaveValue('Click "New order"');
   await expect(steps.first().getByRole("img")).toHaveAttribute("src", /^data:image\/jpeg/);
   await expect(page.getByText("Step 3 at 00:05")).toBeVisible();
 });
@@ -20,7 +18,7 @@ test("turns a recording into steps with screenshots", async ({ page }) => {
 test("lets the user fix a step's text", async ({ page }) => {
   await page.goto("/");
   await page.getByTestId("video-input").setInputFiles(fixture("recording.mp4"));
-  const action = page.getByRole("listitem").nth(1).getByLabel("Action");
+  const action = page.getByRole("listitem").nth(1).getByLabel("Action", { exact: true });
   await action.fill('Type "M6 screws" in "Product"');
   await expect(action).toHaveValue('Type "M6 screws" in "Product"');
 });
