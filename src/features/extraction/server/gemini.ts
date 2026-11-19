@@ -38,6 +38,7 @@ export async function extractSteps(
   video: Blob,
   mimeType: string,
   onStage: (stage: Stage) => void,
+  signal?: AbortSignal,
 ): Promise<Extraction> {
   if (process.env.GEMINI_FAKE === "1") return fakeExtraction(onStage);
 
@@ -58,12 +59,14 @@ export async function extractSteps(
         throw new ExtractionError("Gemini took too long to process the video. Try again.");
       }
       await new Promise((r) => setTimeout(r, POLL_MS));
+      signal?.throwIfAborted();
       file = await ai.files.get({ name });
     }
     if (file.state === FileState.FAILED) {
       throw new ExtractionError("Gemini could not read this video. Check that it plays, then try again.");
     }
 
+    signal?.throwIfAborted();
     onStage("analyzing");
     const response = await ai.models.generateContent({
       model: MODEL,
@@ -80,6 +83,7 @@ export async function extractSteps(
         responseMimeType: "application/json",
         responseJsonSchema: extractionJsonSchema,
         temperature: 0.2,
+        abortSignal: signal,
       },
     });
 
