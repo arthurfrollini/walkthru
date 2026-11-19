@@ -8,7 +8,7 @@ type Props = {
   open: boolean;
   /** Escape, the close button and a click outside all ask here; the caller decides. */
   onRequestClose: () => void;
-  /** Small while it only asks for a video; nearly full screen once there is one to work on. */
+  /** Small for the upload and the analysis; nearly full screen once the steps are ready. */
   expanded: boolean;
   title: string;
   /** The editor shows its own title, so the dialog's is for screen readers only. */
