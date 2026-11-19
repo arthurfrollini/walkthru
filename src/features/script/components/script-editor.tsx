@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence } from "motion/react";
+import { AnimatePresence, Reorder } from "motion/react";
 import type { ReactNode } from "react";
 import { Button } from "@/shared/ui/button";
 import { useScript, useScriptDispatch } from "../context/script-context";
@@ -41,13 +41,20 @@ export function ScriptEditor({ actions }: Props) {
           <Button onClick={() => dispatch({ type: "addStep", afterId: null, id: crypto.randomUUID() })}>Add a step</Button>
         </div>
       ) : (
-        <ol aria-label="Steps" className="grid gap-4">
+        <Reorder.Group
+          as="ol"
+          axis="y"
+          values={script.steps}
+          onReorder={(steps) => dispatch({ type: "reorder", ids: steps.map((s) => s.id) })}
+          aria-label="Steps"
+          className="grid gap-4"
+        >
           <AnimatePresence initial={false}>
             {script.steps.map((step, index) => (
               <StepRow key={step.id} step={step} index={index} isLast={index === script.steps.length - 1} />
             ))}
           </AnimatePresence>
-        </ol>
+        </Reorder.Group>
       )}
     </section>
   );
