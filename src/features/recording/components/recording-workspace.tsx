@@ -121,7 +121,7 @@ function Flow({ art }: Props) {
             {recording.error && (
               <div role="alert" className="grid justify-items-start gap-3 rounded-xl border border-fail/30 bg-fail-wash p-4">
                 <p className="font-medium text-fail">{recording.error.message}</p>
-                {extraction.isError && (
+                {(extraction.isError || capture.isError) && (
                   <Button variant="secondary" size="sm" onClick={() => run(recording.retry())}>
                     Try again
                   </Button>
