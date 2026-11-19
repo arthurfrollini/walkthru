@@ -35,7 +35,7 @@ export function ScriptEditor() {
       ) : (
         <>
           <p className="mt-2 text-sm text-gray-500">Tip: Alt+↑ and Alt+↓ move the step you are editing.</p>
-          <ol>
+          <ol aria-label="Steps">
             {script.steps.map((step, index) => (
               <StepRow key={step.id} step={step} index={index} isLast={index === script.steps.length - 1} />
             ))}
