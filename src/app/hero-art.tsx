@@ -2,22 +2,21 @@ import Image from "next/image";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 
-const IMAGE = "landing.webp";
+const IMAGE = "hero.png";
 
-/** The landing picture from public/landing.webp, or a drawn preview of the product until it exists. */
+/** The landing picture from public/hero.png, or a drawn preview of the product until it exists. */
 export function HeroArt() {
   if (existsSync(join(process.cwd(), "public", IMAGE))) {
+    // next/image serves it as WebP or AVIF at the size the layout needs.
     return (
-      <div className="relative">
-                <Image
-          src={`/${IMAGE}`}
-          alt="A screen recording turning into a test script with screenshots"
-          width={1600}
-          height={1200}
-          priority
-          className="relative w-full rounded-2xl border border-line shadow-sm"
-        />
-      </div>
+      <Image
+        src={`/${IMAGE}`}
+        alt="A screen recording's timeline turning into three numbered steps, each with a screenshot"
+        width={1330}
+        height={820}
+        priority
+        className="w-full rounded-2xl border border-line"
+      />
     );
   }
   return <ProductSketch />;
