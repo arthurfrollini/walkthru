@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { actions, loadScript } from "./support";
+import { actions, loadScript, steps } from "./support";
 
 test("a reload brings back the script, its screenshots and the video", async ({ page }) => {
   await loadScript(page);
@@ -9,9 +9,9 @@ test("a reload brings back the script, its screenshots and the video", async ({ 
 
   await page.reload();
   await expect(page.getByLabel("Test script title")).toHaveValue("Criar pedido de compra");
-  await expect(page.getByRole("listitem")).toHaveCount(3);
+  await expect(steps(page)).toHaveCount(3);
   await expect(actions(page).first()).toHaveValue('Click "Novo pedido"');
-  await expect(page.getByRole("listitem").first().getByRole("img")).toHaveAttribute("src", /^data:image\/jpeg/);
+  await expect(steps(page).first().getByRole("img")).toHaveAttribute("src", /^data:image\/jpeg/);
 
   // The restored video still feeds the frame picker.
   await page.getByRole("button", { name: "Change screenshot for step 1" }).click();
@@ -26,14 +26,14 @@ test("start over asks first, then clears the draft", async ({ page }) => {
 
   await page.getByRole("button", { name: "Start over" }).click();
   await page.getByRole("button", { name: "Cancel" }).click();
-  await expect(page.getByRole("listitem")).toHaveCount(3);
+  await expect(steps(page)).toHaveCount(3);
 
   await page.getByRole("button", { name: "Start over" }).click();
   await page.getByRole("button", { name: "Delete and start over" }).click();
   await expect(page.getByRole("button", { name: "Choose a video" })).toBeVisible();
-  await expect(page.getByRole("listitem")).toHaveCount(0);
+  await expect(steps(page)).toHaveCount(0);
 
   await page.reload();
   await expect(page.getByRole("button", { name: "Choose a video" })).toBeVisible();
-  await expect(page.getByRole("listitem")).toHaveCount(0);
+  await expect(steps(page)).toHaveCount(0);
 });
