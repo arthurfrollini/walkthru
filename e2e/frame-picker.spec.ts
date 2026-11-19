@@ -26,7 +26,7 @@ test("re-picks a step's screenshot from another moment and boxes the click", asy
 
   await dialog.getByRole("button", { name: "Use this frame" }).click();
   await expect(dialog).toBeHidden();
-  await expect(step.getByText("Step 1 at 00:03")).toBeVisible();
+  await expect(step.getByText("00:03", { exact: true })).toBeVisible();
   await expect(step.getByTestId("highlight-box")).toBeVisible();
   await expect(step.getByRole("img")).not.toHaveAttribute("src", before!);
   await expect(step.getByRole("button", { name: "Change screenshot for step 1" })).toBeFocused();
@@ -44,5 +44,5 @@ test("cancelling keeps the screenshot as it was", async ({ page }) => {
 
   await expect(dialog).toBeHidden();
   await expect(step.getByRole("img")).toHaveAttribute("src", before!);
-  await expect(step.getByText("Step 1 at 00:01")).toBeVisible();
+  await expect(step.getByText("00:01", { exact: true })).toBeVisible();
 });
