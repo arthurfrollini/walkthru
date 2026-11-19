@@ -9,7 +9,8 @@ export type ScriptAction =
   | { type: "setScreenshot"; id: string; time: number; screenshot: string; highlight?: Highlight }
   | { type: "addStep"; afterId: string | null; id: string }
   | { type: "removeStep"; id: string }
-  | { type: "moveStep"; id: string; by: -1 | 1 };
+  | { type: "moveStep"; id: string; by: -1 | 1 }
+  | { type: "reorder"; ids: string[] };
 
 function mapStep(state: Script, id: string, change: (step: Step) => Step): Script {
   return { ...state, steps: state.steps.map((s) => (s.id === id ? change(s) : s)) };
@@ -43,6 +44,10 @@ export function scriptReducer(state: Script | null, action: ScriptAction): Scrip
     }
     case "removeStep":
       return { ...state, steps: state.steps.filter((s) => s.id !== action.id) };
+    case "reorder": {
+      const byId = new Map(state.steps.map((s) => [s.id, s]));
+      return { ...state, steps: action.ids.flatMap((id) => byId.get(id) ?? []) };
+    }
     case "moveStep": {
       const from = state.steps.findIndex((s) => s.id === action.id);
       const to = from + action.by;
