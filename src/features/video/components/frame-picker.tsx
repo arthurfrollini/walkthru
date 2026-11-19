@@ -29,7 +29,12 @@ export function FramePicker({ title, time, highlight, trigger, onPick }: Props) 
       <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-[2px]" />
-        <Dialog.Content className="fixed top-1/2 left-1/2 z-50 grid max-h-[95vh] w-[min(64rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 gap-4 overflow-auto rounded-2xl border border-line bg-surface p-5 shadow-xl sm:p-6">
+        <Dialog.Content
+          // Over the workspace dialog, Radix can route Escape to the workspace instead; close here too.
+          onKeyDown={(event) => {
+            if (event.key === "Escape") setOpen(false);
+          }}
+          className="fixed top-1/2 left-1/2 z-50 grid max-h-[95vh] w-[min(64rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 gap-4 overflow-auto rounded-2xl border border-line bg-surface p-5 shadow-xl sm:p-6">
           <Dialog.Title className="text-lg font-semibold">{title}</Dialog.Title>
           <Dialog.Description className="text-sm text-ink-soft">
             Move to the moment that shows the action, then drag over the screen to box what was clicked.
