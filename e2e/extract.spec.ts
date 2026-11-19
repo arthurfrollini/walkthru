@@ -32,7 +32,7 @@ test("rejects a file that is not a video before uploading it", async ({ page }) 
   await upload(page, "notes.txt");
   await expect(page.getByRole("alert").filter({ hasText: '"notes.txt" is not a video' })).toBeVisible();
   expect(uploaded).toBe(false);
-  await expect(page.getByRole("button", { name: "Continue" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Choose a video" })).toBeVisible();
 });
 
 test("shows the server's error and lets the user try again", async ({ page }) => {

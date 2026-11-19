@@ -56,6 +56,7 @@ export function useRecording() {
   // The stored draft goes first: if the page were left right after the screen
   // cleared, an unfinished delete would bring the old script back.
   async function reset() {
+    extraction.abort();
     await storage.discard();
     if (video) URL.revokeObjectURL(video.url);
     probe.reset();
@@ -64,21 +65,27 @@ export function useRecording() {
     dispatch({ type: "clear" });
   }
 
-  async function start(file: File) {
+  /** Runs the whole flow; true once the script is in the editor. */
+  async function start(file: File): Promise<boolean> {
     await reset();
     const loaded = await probe.mutateAsync(file).catch(() => null);
-    if (!loaded) return;
+    if (!loaded) return false;
     await storage.startNew(file);
     const result = await extraction.mutateAsync(loaded.file).catch(() => null);
-    if (result) capture.mutate({ video: loaded, extraction: result });
+    if (!result) return false;
+    return capture.mutateAsync({ video: loaded, extraction: result }).then(
+      () => true,
+      () => false,
+    );
   }
 
   return {
     start,
     reset,
-    retry: () => video && start(video.file),
+    retry: () => (video ? start(video.file) : Promise.resolve(false)),
     video,
-    restoring: draft.isPending,
+    // Until the stored script is in the editor, not just until it has been read.
+    restoring: draft.isPending || Boolean(draft.data && !script),
     phase,
     startedAt: probe.submittedAt,
     probe,

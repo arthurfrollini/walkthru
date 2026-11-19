@@ -4,14 +4,15 @@ import type { ExtractEvent, Stage } from "../types";
 
 export class ExtractRequestError extends Error {}
 
-export async function extract(video: File, onStage: (stage: Stage) => void): Promise<Extraction> {
+export async function extract(video: File, onStage: (stage: Stage) => void, signal?: AbortSignal): Promise<Extraction> {
   const body = new FormData();
   body.append("video", video);
 
   let response: Response;
   try {
-    response = await fetch("/api/extract", { method: "POST", body });
-  } catch {
+    response = await fetch("/api/extract", { method: "POST", body, signal });
+  } catch (error) {
+    if (signal?.aborted) throw error;
     throw new ExtractRequestError("Could not reach the server. Check your connection and try again.");
   }
   if (!response.ok || !response.body) {

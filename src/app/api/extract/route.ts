@@ -16,17 +16,21 @@ export async function POST(request: Request) {
   const encoder = new TextEncoder();
   const stream = new ReadableStream({
     async start(controller) {
-      const send = (event: ExtractEvent) => controller.enqueue(encoder.encode(JSON.stringify(event) + "\n"));
+      // The browser may have gone (the user stopped the analysis); writing then would throw.
+      const send = (event: ExtractEvent) => {
+        if (!request.signal.aborted) controller.enqueue(encoder.encode(JSON.stringify(event) + "\n"));
+      };
       try {
-        const extraction = await extractSteps(video, video.type, (stage) => send({ type: "stage", stage }));
+        const extraction = await extractSteps(video, video.type, (stage) => send({ type: "stage", stage }), request.signal);
         send({ type: "result", extraction });
       } catch (error) {
+        if (request.signal.aborted) return;
         console.error("extract failed", error);
         const message =
           error instanceof ExtractionError ? error.message : "Something went wrong while analyzing the video. Try again.";
         send({ type: "error", message });
       } finally {
-        controller.close();
+        if (!request.signal.aborted) controller.close();
       }
     },
   });

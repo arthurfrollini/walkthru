@@ -28,6 +28,8 @@ test("asks before deleting a step", async ({ page }) => {
 
   await deleteStep.click();
   await expect(page.getByRole("alertdialog", { name: "Delete step 1?" })).toBeVisible();
+  // Radix listens for Escape once the dialog has taken focus; a key pressed earlier is not for it.
+  await expect(page.getByRole("button", { name: "Cancel" })).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(steps(page)).toHaveCount(3);
   await expect(deleteStep).toBeFocused();

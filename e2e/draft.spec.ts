@@ -15,9 +15,10 @@ test("a reload brings back the script, its screenshots and the video", async ({ 
 
   // The restored video still feeds the frame picker.
   await page.getByRole("button", { name: "Change screenshot for step 1" }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "+0.5s" }).click();
+  const picker = page.getByRole("dialog", { name: "Screenshot for step 1" });
+  await picker.getByRole("button", { name: "+0.5s" }).click();
   await page.getByRole("button", { name: "Use this frame" }).click();
-  await expect(page.getByRole("dialog")).toBeHidden();
+  await expect(picker).toBeHidden();
 });
 
 test("start over asks first, then clears the draft", async ({ page }) => {
@@ -30,10 +31,11 @@ test("start over asks first, then clears the draft", async ({ page }) => {
 
   await page.getByRole("button", { name: "Start over" }).click();
   await page.getByRole("button", { name: "Delete and start over" }).click();
-  await expect(page.getByRole("button", { name: "Continue" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Choose a video" })).toBeVisible();
   await expect(steps(page)).toHaveCount(0);
 
   await page.reload();
-  await expect(page.getByRole("button", { name: "Continue" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Upload a recording" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Test script in progress" })).toBeHidden();
   await expect(steps(page)).toHaveCount(0);
 });

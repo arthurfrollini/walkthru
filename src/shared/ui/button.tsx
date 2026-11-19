@@ -11,7 +11,7 @@ const VARIANTS: Record<Variant, string> = {
 
 export function buttonClass(variant: Variant = "secondary", size: "sm" | "md" = "md") {
   const sizing = size === "sm" ? "h-8 px-3 text-sm" : "h-11 px-5";
-  return `inline-flex items-center justify-center gap-2 rounded-lg font-medium whitespace-nowrap transition-colors disabled:pointer-events-none disabled:opacity-40 ${sizing} ${VARIANTS[variant]}`;
+  return `inline-flex items-center justify-center gap-2 rounded-full font-medium whitespace-nowrap transition-colors disabled:pointer-events-none disabled:opacity-40 ${sizing} ${VARIANTS[variant]}`;
 }
 
 type Props = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; size?: "sm" | "md" };

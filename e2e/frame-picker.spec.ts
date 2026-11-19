@@ -38,7 +38,7 @@ test("cancelling keeps the screenshot as it was", async ({ page }) => {
   const before = await step.getByRole("img").getAttribute("src");
 
   await step.getByRole("button", { name: "Change screenshot for step 1" }).click();
-  const dialog = page.getByRole("dialog");
+  const dialog = page.getByRole("dialog", { name: "Screenshot for step 1" });
   await dialog.getByRole("button", { name: "+0.5s" }).click();
   await page.keyboard.press("Escape");
 
