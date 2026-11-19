@@ -37,6 +37,9 @@ export function StepRow({ step, index, isLast }: Props) {
       value={step}
       dragListener={false}
       dragControls={drag}
+      // The closed hand stays while dragging, even when the pointer leaves the handle.
+      onDragStart={() => document.documentElement.classList.add("cursor-grabbing")}
+      onDragEnd={() => document.documentElement.classList.remove("cursor-grabbing")}
       layout="position"
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}

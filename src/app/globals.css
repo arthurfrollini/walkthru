@@ -32,12 +32,15 @@ body {
   font-family: var(--font-sans);
 }
 
-/* Tailwind 4 leaves buttons with the default arrow; anything clickable shows the hand. */
-button:not(:disabled),
-[role="button"]:not([aria-disabled="true"]),
-summary,
-label[for] {
-  cursor: pointer;
+/* Tailwind 4 leaves buttons with the default arrow; anything clickable shows the hand. In the base
+   layer, so a utility such as cursor-grab on a drag handle still wins. */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary,
+  label[for] {
+    cursor: pointer;
+  }
 }
 
 :focus-visible {
@@ -52,4 +55,10 @@ label[for] {
     var(--color-line) 0 1px,
     transparent 1px 12px
   );
+}
+
+/* Set on <html> while a step is dragged. */
+html.cursor-grabbing,
+html.cursor-grabbing * {
+  cursor: grabbing !important;
 }
