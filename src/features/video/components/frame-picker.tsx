@@ -30,6 +30,7 @@ export function FramePicker({ title, time, highlight, trigger, onPick }: Props) 
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-[2px]" />
         <Dialog.Content
+          data-dialog="frame-picker"
           // Over the workspace dialog, Radix can route Escape to the workspace instead; close here too.
           onKeyDown={(event) => {
             if (event.key === "Escape") setOpen(false);
@@ -126,7 +127,7 @@ function FrameEditor({ url, duration, initialTime, initialHighlight, onDone }: E
           −0.5s
         </button>
         <Slider.Root
-          className="relative flex h-5 flex-1 touch-none items-center select-none"
+          className="relative flex h-5 flex-1 cursor-grab touch-none items-center select-none active:cursor-grabbing"
           min={0}
           max={max}
           step={0.1}
@@ -137,7 +138,7 @@ function FrameEditor({ url, duration, initialTime, initialHighlight, onDone }: E
             <Slider.Range className="absolute h-full rounded-full bg-brand" />
           </Slider.Track>
           <Slider.Thumb
-            className="block h-6 w-1.5 rounded-sm bg-brand shadow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-bright"
+            className="block h-6 w-1.5 cursor-grab rounded-sm bg-brand shadow active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-bright"
             aria-label="Video position"
             aria-valuetext={formatTime(time)}
           />
