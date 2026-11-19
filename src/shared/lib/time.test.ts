@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatTime } from "./steps";
+import { formatTime } from "./time";
 
 describe("formatTime", () => {
   it("pads minutes and seconds and drops fractions", () => {
