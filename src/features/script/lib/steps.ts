@@ -1,4 +1,4 @@
-export type Highlight = { x: number; y: number; w: number; h: number };
+import type { Highlight } from "@/features/video";
 
 export type Step = {
   id: string;
@@ -14,10 +14,3 @@ export type Script = {
   title: string;
   steps: Step[];
 };
-
-export function formatTime(seconds: number): string {
-  const whole = Math.max(0, Math.floor(seconds));
-  const m = Math.floor(whole / 60);
-  const s = whole % 60;
-  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-}

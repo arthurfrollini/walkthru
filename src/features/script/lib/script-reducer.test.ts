@@ -25,6 +25,14 @@ describe("scriptReducer", () => {
     expect(next.steps[0]).toBe(script.steps[0]);
   });
 
+  it("sets and clears a step's highlight with its screenshot", () => {
+    const box = { x: 0.1, y: 0.2, w: 0.3, h: 0.1 };
+    const lit = scriptReducer(script, { type: "setScreenshot", id: "a", time: 1, screenshot: "data:x", highlight: box })!;
+    expect(lit.steps[0].highlight).toEqual(box);
+    const cleared = scriptReducer(lit, { type: "setScreenshot", id: "a", time: 2, screenshot: "data:y" })!;
+    expect(cleared.steps[0]).not.toHaveProperty("highlight");
+  });
+
   it("replaces a step's screenshot and time", () => {
     const next = scriptReducer(script, { type: "setScreenshot", id: "a", time: 1.5, screenshot: "data:x" })!;
     expect(next.steps[0]).toMatchObject({ time: 1.5, screenshot: "data:x" });

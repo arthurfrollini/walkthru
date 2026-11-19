@@ -1,10 +1,11 @@
+import type { Highlight } from "@/features/video";
 import type { Script, Step } from "./steps";
 
 export type ScriptAction =
   | { type: "load"; script: Script }
   | { type: "setTitle"; title: string }
   | { type: "updateStep"; id: string; patch: Partial<Pick<Step, "action" | "description" | "expectedResult">> }
-  | { type: "setScreenshot"; id: string; time: number; screenshot: string }
+  | { type: "setScreenshot"; id: string; time: number; screenshot: string; highlight?: Highlight }
   | { type: "addStep"; afterId: string | null; id: string }
   | { type: "removeStep"; id: string }
   | { type: "moveStep"; id: string; by: -1 | 1 };
@@ -22,7 +23,12 @@ export function scriptReducer(state: Script | null, action: ScriptAction): Scrip
     case "updateStep":
       return mapStep(state, action.id, (s) => ({ ...s, ...action.patch }));
     case "setScreenshot":
-      return mapStep(state, action.id, (s) => ({ ...s, time: action.time, screenshot: action.screenshot }));
+      return mapStep(state, action.id, (s) => {
+        const next: Step = { ...s, time: action.time, screenshot: action.screenshot };
+        if (action.highlight) next.highlight = action.highlight;
+        else delete next.highlight;
+        return next;
+      });
     case "addStep": {
       const index = state.steps.findIndex((s) => s.id === action.afterId);
       const previous = state.steps[index];
