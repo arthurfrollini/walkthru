@@ -3,6 +3,7 @@ import type { Script, Step } from "./steps";
 
 export type ScriptAction =
   | { type: "load"; script: Script }
+  | { type: "clear" }
   | { type: "setTitle"; title: string }
   | { type: "updateStep"; id: string; patch: Partial<Pick<Step, "action" | "description" | "expectedResult">> }
   | { type: "setScreenshot"; id: string; time: number; screenshot: string; highlight?: Highlight }
@@ -16,6 +17,7 @@ function mapStep(state: Script, id: string, change: (step: Step) => Step): Scrip
 
 export function scriptReducer(state: Script | null, action: ScriptAction): Script | null {
   if (action.type === "load") return action.script;
+  if (action.type === "clear") return null;
   if (!state) return state;
   switch (action.type) {
     case "setTitle":

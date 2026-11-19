@@ -5,6 +5,7 @@ import { ExtractionStatus, UploadZone } from "@/features/extraction";
 import { ScriptEditor, ScriptProvider, useScript } from "@/features/script";
 import { VideoContext } from "@/features/video";
 import { useRecording } from "../hooks/use-recording";
+import { StartOverButton } from "./start-over-button";
 
 export function RecordingWorkspace() {
   return (
@@ -25,6 +26,7 @@ function Flow() {
         {!recording.busy && !script && <UploadZone onPick={recording.start} />}
 
         <div role="status" aria-live="polite">
+          {recording.restoring && <p>Restoring your last test script...</p>}
           {probe.isPending && <p>Checking the video...</p>}
           {extraction.isPending && <ExtractionStatus stage={extraction.stage} />}
           {capture.isPending && <p>Taking the screenshots...</p>}
@@ -44,7 +46,8 @@ function Flow() {
         {recording.noSteps !== null && <p role="alert">No steps found. {recording.noSteps}</p>}
 
         {script && (
-          <div className="flex justify-end">
+          <div className="flex justify-end gap-3">
+            <StartOverButton onConfirm={recording.reset} />
             <ExportButton />
           </div>
         )}

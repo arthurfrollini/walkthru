@@ -1,18 +1,24 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
+import { useEffect } from "react";
+import { useAutosave, useDraftStorage, useStoredDraft } from "@/features/draft";
 import { toSteps, useExtract, type Extraction } from "@/features/extraction";
-import { useScriptDispatch } from "@/features/script";
+import { useScript, useScriptDispatch } from "@/features/script";
 import { captureFrames, loadVideo, type LoadedVideo } from "@/features/video";
 
 /**
  * The use case: check the video in the browser, extract the steps on the
  * server, take the screenshots in the browser, hand the script to the editor.
  * Each stage is a mutation, so pending and error states come from TanStack
- * Query and the loaded video is the probe's data, not extra state.
+ * Query; the video is the probe's data, or the stored draft's after a reload.
  */
 export function useRecording() {
+  const script = useScript();
   const dispatch = useScriptDispatch();
+  const draft = useStoredDraft();
+  const storage = useDraftStorage();
+
   const probe = useMutation({ mutationKey: ["probe"], mutationFn: loadVideo });
   const extraction = useExtract();
   const capture = useMutation({
@@ -25,27 +31,48 @@ export function useRecording() {
       );
       return { title: extraction.title, steps: steps.map((s, i) => ({ ...s, screenshot: frames[i] })) };
     },
-    onSuccess: (script) => dispatch({ type: "load", script }),
+    onSuccess: (loaded) => dispatch({ type: "load", script: loaded }),
   });
 
-  async function start(file: File) {
-    if (probe.data) URL.revokeObjectURL(probe.data.url);
+  // The stored draft is read once; loading it into the editor is the only sync between the two.
+  useEffect(() => {
+    if (draft.data) dispatch({ type: "load", script: draft.data.script });
+  }, [draft.data, dispatch]);
+
+  useAutosave(script, draft.isFetched);
+
+  const video = probe.data ?? draft.data?.video ?? null;
+
+  // The stored draft goes first: if the page were left right after the screen
+  // cleared, an unfinished delete would bring the old script back.
+  async function reset() {
+    await storage.discard();
+    if (video) URL.revokeObjectURL(video.url);
+    probe.reset();
     extraction.reset();
     capture.reset();
-    const video = await probe.mutateAsync(file).catch(() => null);
-    if (!video) return;
-    const result = await extraction.mutateAsync(video.file).catch(() => null);
-    if (result) capture.mutate({ video, extraction: result });
+    dispatch({ type: "clear" });
+  }
+
+  async function start(file: File) {
+    await reset();
+    const loaded = await probe.mutateAsync(file).catch(() => null);
+    if (!loaded) return;
+    await storage.startNew(file);
+    const result = await extraction.mutateAsync(loaded.file).catch(() => null);
+    if (result) capture.mutate({ video: loaded, extraction: result });
   }
 
   return {
     start,
-    retry: () => probe.data && start(probe.data.file),
-    video: probe.data ?? null,
+    reset,
+    retry: () => video && start(video.file),
+    video,
+    restoring: draft.isPending,
     probe,
     extraction,
     capture,
-    busy: probe.isPending || extraction.isPending || capture.isPending,
+    busy: draft.isPending || probe.isPending || extraction.isPending || capture.isPending,
     error: probe.error ?? extraction.error ?? capture.error,
     noSteps: extraction.data?.steps.length === 0 ? (extraction.data.problem ?? "") : null,
   };

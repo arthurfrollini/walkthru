@@ -61,4 +61,8 @@ describe("scriptReducer", () => {
     expect(scriptReducer(script, { type: "moveStep", id: "a", by: -1 })).toBe(script);
     expect(scriptReducer(script, { type: "moveStep", id: "b", by: 1 })).toBe(script);
   });
+
+  it("clears the script", () => {
+    expect(scriptReducer(script, { type: "clear" })).toBeNull();
+  });
 });
