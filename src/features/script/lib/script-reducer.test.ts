@@ -65,4 +65,10 @@ describe("scriptReducer", () => {
   it("clears the script", () => {
     expect(scriptReducer(script, { type: "clear" })).toBeNull();
   });
+
+  it("puts the steps in a new order by id, ignoring unknown ids", () => {
+    const next = scriptReducer(script, { type: "reorder", ids: ["b", "a", "ghost"] })!;
+    expect(next.steps.map((s) => s.id)).toEqual(["b", "a"]);
+    expect(next.steps[0]).toBe(script.steps[1]);
+  });
 });
