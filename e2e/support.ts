@@ -5,7 +5,7 @@ export const fixture = (name: string) => resolve(__dirname, "fixtures", name);
 
 /** Opens the upload dialog from the landing and picks a file. */
 export async function upload(page: Page, name: string) {
-  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Upload a recording" }).click();
   await page.getByRole("dialog", { name: "Upload a screen recording" }).getByTestId("video-input").setInputFiles(fixture(name));
 }
 
