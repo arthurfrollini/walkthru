@@ -1,5 +1,6 @@
 "use client";
 
+import { ExportButton } from "@/features/export";
 import { ExtractionStatus, UploadZone } from "@/features/extraction";
 import { ScriptEditor, ScriptProvider, useScript } from "@/features/script";
 import { VideoContext } from "@/features/video";
@@ -42,6 +43,11 @@ function Flow() {
 
         {recording.noSteps !== null && <p role="alert">No steps found. {recording.noSteps}</p>}
 
+        {script && (
+          <div className="flex justify-end">
+            <ExportButton />
+          </div>
+        )}
         <ScriptEditor />
       </div>
     </VideoContext>
