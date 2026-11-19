@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
-import { loadScript } from "./support";
+import { loadScript, steps } from "./support";
 
 test("re-picks a step's screenshot from another moment and boxes the click", async ({ page }) => {
   await loadScript(page);
-  const step = page.getByRole("listitem").first();
+  const step = steps(page).first();
   const before = await step.getByRole("img").getAttribute("src");
 
   await step.getByRole("button", { name: "Change screenshot for step 1" }).click();
@@ -34,7 +34,7 @@ test("re-picks a step's screenshot from another moment and boxes the click", asy
 
 test("cancelling keeps the screenshot as it was", async ({ page }) => {
   await loadScript(page);
-  const step = page.getByRole("listitem").first();
+  const step = steps(page).first();
   const before = await step.getByRole("img").getAttribute("src");
 
   await step.getByRole("button", { name: "Change screenshot for step 1" }).click();

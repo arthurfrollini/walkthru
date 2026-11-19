@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { actions, fixture, loadScript } from "./support";
+import { actions, fixture, loadScript, steps } from "./support";
 
 test("moves steps with the buttons and with Alt+arrows, keeping focus", async ({ page }) => {
   await loadScript(page);
@@ -16,8 +16,8 @@ test("moves steps with the buttons and with Alt+arrows, keeping focus", async ({
 test("adds a step below another, with that step's screenshot", async ({ page }) => {
   await loadScript(page);
   await page.getByRole("group", { name: "Step 2 actions" }).getByRole("button", { name: "Add step below" }).click();
-  await expect(page.getByRole("listitem")).toHaveCount(4);
-  const added = page.getByRole("listitem").nth(2);
+  await expect(steps(page)).toHaveCount(4);
+  const added = steps(page).nth(2);
   await expect(added.getByLabel("Action", { exact: true })).toHaveValue("");
   await expect(added.getByRole("img")).toHaveAttribute("src", /^data:image\/jpeg/);
 });
@@ -29,12 +29,12 @@ test("asks before deleting a step", async ({ page }) => {
   await deleteStep.click();
   await expect(page.getByRole("alertdialog", { name: "Delete step 1?" })).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("listitem")).toHaveCount(3);
+  await expect(steps(page)).toHaveCount(3);
   await expect(deleteStep).toBeFocused();
 
   await deleteStep.click();
   await page.getByRole("button", { name: "Delete step" }).click();
-  await expect(page.getByRole("listitem")).toHaveCount(2);
+  await expect(steps(page)).toHaveCount(2);
   await expect(actions(page).first()).toHaveValue('Type "Screws" in "Product"');
 });
 
@@ -54,5 +54,5 @@ test("explains an empty result and lets the user write steps by hand", async ({ 
   await expect(page.getByRole("alert").filter({ hasText: "No steps found. The video shows a static slide." })).toBeVisible();
 
   await page.getByRole("button", { name: "Add a step" }).click();
-  await expect(page.getByRole("listitem")).toHaveCount(1);
+  await expect(steps(page)).toHaveCount(1);
 });

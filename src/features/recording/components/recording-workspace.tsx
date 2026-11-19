@@ -3,7 +3,8 @@
 import { ExportButton } from "@/features/export";
 import { ExtractionStatus, UploadZone } from "@/features/extraction";
 import { ScriptEditor, ScriptProvider, useScript } from "@/features/script";
-import { VideoContext } from "@/features/video";
+import { VideoContext, VideoPreview } from "@/features/video";
+import { useConfirmLeave } from "@/shared/hooks/use-confirm-leave";
 import { useRecording } from "../hooks/use-recording";
 import { StartOverButton } from "./start-over-button";
 
@@ -19,6 +20,8 @@ function Flow() {
   const recording = useRecording();
   const script = useScript();
   const { probe, extraction, capture } = recording;
+  const working = extraction.isPending || capture.isPending;
+  useConfirmLeave(working);
 
   return (
     <VideoContext value={recording.video}>
@@ -28,9 +31,14 @@ function Flow() {
         <div role="status" aria-live="polite">
           {recording.restoring && <p>Restoring your last test script...</p>}
           {probe.isPending && <p>Checking the video...</p>}
-          {extraction.isPending && <ExtractionStatus stage={extraction.stage} />}
+          {extraction.isPending && <ExtractionStatus stage={extraction.stage} startedAt={extraction.submittedAt} />}
           {capture.isPending && <p>Taking the screenshots...</p>}
+          {capture.isSuccess && script && (
+            <p className="sr-only">Test script ready with {script.steps.length} steps.</p>
+          )}
         </div>
+
+        {working && <VideoPreview />}
 
         {recording.error && (
           <div role="alert" className="grid gap-2">

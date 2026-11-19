@@ -7,7 +7,8 @@ export const fixture = (name: string) => resolve(__dirname, "fixtures", name);
 export async function loadScript(page: Page) {
   await page.goto("/");
   await page.getByTestId("video-input").setInputFiles(fixture("recording.mp4"));
-  await expect(page.getByRole("listitem")).toHaveCount(3);
+  await expect(steps(page)).toHaveCount(3);
 }
 
-export const actions = (page: Page) => page.getByRole("listitem").getByLabel("Action", { exact: true });
+export const steps = (page: Page) => page.getByRole("list", { name: "Steps" }).getByRole("listitem");
+export const actions = (page: Page) => steps(page).getByLabel("Action", { exact: true });
