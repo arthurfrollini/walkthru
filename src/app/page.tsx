@@ -11,7 +11,7 @@ export default function Home() {
           </span>
         </div>
       </header>
-      <main className="mx-auto max-w-6xl overflow-x-clip px-4 py-8 sm:px-6">
+      <main className="overflow-x-clip">
         <RecordingWorkspace art={<HeroArt />} />
       </main>
     </>
