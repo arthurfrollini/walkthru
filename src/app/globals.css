@@ -32,6 +32,14 @@ body {
   font-family: var(--font-sans);
 }
 
+/* Tailwind 4 leaves buttons with the default arrow; anything clickable shows the hand. */
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+summary,
+label[for] {
+  cursor: pointer;
+}
+
 :focus-visible {
   outline: 2px solid var(--color-brand-bright);
   outline-offset: 2px;
