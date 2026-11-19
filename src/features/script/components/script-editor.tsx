@@ -15,7 +15,7 @@ export function ScriptEditor({ actions }: Props) {
 
   return (
     <section aria-label="Test script" className="grid gap-4">
-      <div className="sticky top-0 z-10 -mx-4 flex flex-wrap items-center gap-3 border-b border-line bg-canvas/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
+      <div className="sticky top-0 z-10 -mx-5 flex flex-wrap items-center gap-3 border-b border-line bg-canvas/90 py-3 pr-14 pl-5 backdrop-blur sm:-mx-8 sm:pr-16 sm:pl-8">
         <div className="min-w-[min(100%,18rem)] flex-1">
           <label htmlFor="script-title" className="sr-only">
             Test script title
