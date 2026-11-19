@@ -58,3 +58,22 @@ test("explains an empty result and lets the user write steps by hand", async ({ 
   await page.getByRole("button", { name: "Add a step" }).click();
   await expect(steps(page)).toHaveCount(1);
 });
+
+test("drags a step to a new place by its handle, or moves it with the arrow keys there", async ({ page }) => {
+  await loadScript(page);
+  const handle = page.getByRole("button", { name: /Drag to reorder step 1/ });
+  const from = (await handle.boundingBox())!;
+  const target = (await steps(page).nth(2).boundingBox())!;
+
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(from.x + from.width / 2, target.y + target.height / 2, { steps: 20 });
+  await page.mouse.up();
+  await expect(actions(page).nth(2)).toHaveValue('Click "New order"');
+
+  const moved = page.getByRole("button", { name: /Drag to reorder step 3/ });
+  await moved.focus();
+  await page.keyboard.press("ArrowUp");
+  await expect(actions(page).nth(1)).toHaveValue('Click "New order"');
+  await expect(page.getByRole("button", { name: /Drag to reorder step 2/ })).toBeFocused();
+});
