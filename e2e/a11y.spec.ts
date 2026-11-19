@@ -34,6 +34,10 @@ test("the analysis has no accessibility violations", async ({ page }) => {
   await page.goto("/");
   await upload(page, "recording.mp4");
   await expect(page.getByRole("progressbar", { name: "Analysis progress" })).toBeVisible();
+  // The stage message cross-fades (250 ms) when the stage changes, and Motion runs the fade
+  // outside the style attribute; mid-fade, axe would measure a half-transparent colour.
+  await expect(page.getByText("Uploading the recording")).toBeVisible();
+  await page.waitForTimeout(600);
   expect(await violations(page, '[role="dialog"]')).toEqual([]);
   await expect(page.getByLabel("Recording being analyzed: recording.mp4")).toBeVisible();
 });
