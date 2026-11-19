@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { actions, fixture, loadScript, steps } from "./support";
+import { actions, loadScript, steps, upload } from "./support";
 
 test("moves steps with the buttons and with Alt+arrows, keeping focus", async ({ page }) => {
   await loadScript(page);
@@ -50,8 +50,8 @@ test("explains an empty result and lets the user write steps by hand", async ({ 
     }),
   );
   await page.goto("/");
-  await page.getByTestId("video-input").setInputFiles(fixture("recording.mp4"));
-  await expect(page.getByRole("alert").filter({ hasText: "No steps found. The video shows a static slide." })).toBeVisible();
+  await upload(page, "recording.mp4");
+  await expect(page.getByRole("alert").filter({ hasText: "No steps found." }).filter({ hasText: "The video shows a static slide." })).toBeVisible();
 
   await page.getByRole("button", { name: "Add a step" }).click();
   await expect(steps(page)).toHaveCount(1);

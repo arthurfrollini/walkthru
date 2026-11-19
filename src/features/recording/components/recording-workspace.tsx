@@ -1,65 +1,84 @@
 "use client";
 
 import { ExportButton } from "@/features/export";
-import { ExtractionStatus, UploadZone } from "@/features/extraction";
 import { ScriptEditor, ScriptProvider, useScript } from "@/features/script";
-import { VideoContext, VideoPreview } from "@/features/video";
+import type { ReactNode } from "react";
+import { VideoContext } from "@/features/video";
 import { useConfirmLeave } from "@/shared/hooks/use-confirm-leave";
+import { Button } from "@/shared/ui/button";
 import { useRecording } from "../hooks/use-recording";
+import { ProcessingPanel } from "./processing-panel";
 import { StartOverButton } from "./start-over-button";
+import { Welcome } from "./welcome";
 
-export function RecordingWorkspace() {
+const ANNOUNCEMENTS = {
+  checking: "Checking the video.",
+  uploading: "Uploading the recording.",
+  processing: "Gemini is preparing the video.",
+  analyzing: "AI is watching the recording and writing the steps.",
+  capturing: "Taking the screenshots.",
+} as const;
+
+type Props = { art: ReactNode };
+
+export function RecordingWorkspace({ art }: Props) {
   return (
     <ScriptProvider>
-      <Flow />
+      <Flow art={art} />
     </ScriptProvider>
   );
 }
 
-function Flow() {
+function Flow({ art }: Props) {
   const recording = useRecording();
   const script = useScript();
-  const { probe, extraction, capture } = recording;
-  const working = extraction.isPending || capture.isPending;
-  useConfirmLeave(working);
+  const { extraction, capture, phase } = recording;
+  useConfirmLeave(extraction.isPending || capture.isPending);
+  const idle = !script && !phase && !recording.restoring;
+
+  const failure = recording.error && (
+    <div role="alert" className="grid w-full justify-items-start gap-3 rounded-xl border border-fail/30 bg-fail-wash p-5">
+      <p className="font-medium text-fail">{recording.error.message}</p>
+      {extraction.isError && (
+        <Button variant="secondary" size="sm" onClick={recording.retry}>
+          Try again
+        </Button>
+      )}
+    </div>
+  );
+
 
   return (
     <VideoContext value={recording.video}>
       <div className="grid gap-6">
-        {!recording.busy && !script && <UploadZone onPick={recording.start} />}
-
-        <div role="status" aria-live="polite">
-          {recording.restoring && <p>Restoring your last test script...</p>}
-          {probe.isPending && <p>Checking the video...</p>}
-          {extraction.isPending && <ExtractionStatus stage={extraction.stage} startedAt={extraction.submittedAt} />}
-          {capture.isPending && <p>Taking the screenshots...</p>}
-          {capture.isSuccess && script && (
-            <p className="sr-only">Test script ready with {script.steps.length} steps.</p>
-          )}
+        {/* Screen readers hear each phase once; the rotating messages are visual only. */}
+        <div role="status" aria-live="polite" className="sr-only">
+          {recording.restoring && "Restoring your last test script."}
+          {phase && ANNOUNCEMENTS[phase.phase]}
+          {capture.isSuccess && script && `Test script ready with ${script.steps.length} steps.`}
         </div>
 
-        {working && <VideoPreview />}
+        {recording.restoring && <p className="text-ink-soft">Restoring your last test script...</p>}
 
-        {recording.error && (
-          <div role="alert" className="grid gap-2">
-            <p>{recording.error.message}</p>
-            {extraction.isError && (
-              <button type="button" className="justify-self-start underline" onClick={recording.retry}>
-                Try again
-              </button>
-            )}
+        {recording.noSteps !== null && (
+          <div role="alert" className="rounded-xl border border-mark/40 bg-brand-wash p-5">
+            <p className="font-medium">No steps found.</p>
+            {recording.noSteps && <p className="text-ink-soft">{recording.noSteps}</p>}
           </div>
         )}
 
-        {recording.noSteps !== null && <p role="alert">No steps found. {recording.noSteps}</p>}
+        {idle && <Welcome art={art} notice={failure} onPick={recording.start} />}
 
-        {script && (
-          <div className="flex justify-end gap-3">
-            <StartOverButton onConfirm={recording.reset} />
-            <ExportButton />
-          </div>
-        )}
-        <ScriptEditor />
+        {phase && <ProcessingPanel phase={phase.phase} since={phase.since} startedAt={recording.startedAt} />}
+
+        <ScriptEditor
+          actions={
+            <>
+              <StartOverButton onConfirm={recording.reset} />
+              <ExportButton />
+            </>
+          }
+        />
       </div>
     </VideoContext>
   );

@@ -5,12 +5,14 @@ import { useState } from "react";
 import { extract } from "../api/extract";
 import type { Stage } from "../types";
 
-/** The extraction request; `stage` says where the server is while it runs. */
+export type StageAt = { stage: Stage; at: number };
+
+/** The extraction request; `stage` says where the server is, and since when, while it runs. */
 export function useExtract() {
-  const [stage, setStage] = useState<Stage | null>(null);
+  const [stage, setStage] = useState<StageAt | null>(null);
   const mutation = useMutation({
     mutationKey: ["extract"],
-    mutationFn: (video: File) => extract(video, setStage),
+    mutationFn: (video: File) => extract(video, (next) => setStage({ stage: next, at: Date.now() })),
     onSettled: () => setStage(null),
   });
   return { ...mutation, stage };

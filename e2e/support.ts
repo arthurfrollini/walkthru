@@ -3,10 +3,16 @@ import { resolve } from "node:path";
 
 export const fixture = (name: string) => resolve(__dirname, "fixtures", name);
 
+/** Opens the upload dialog from the landing and picks a file. */
+export async function upload(page: Page, name: string) {
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("dialog", { name: "Upload a screen recording" }).getByTestId("video-input").setInputFiles(fixture(name));
+}
+
 /** Uploads the fixture recording and waits for the fake Gemini's three steps. */
 export async function loadScript(page: Page) {
   await page.goto("/");
-  await page.getByTestId("video-input").setInputFiles(fixture("recording.mp4"));
+  await upload(page, "recording.mp4");
   await expect(steps(page)).toHaveCount(3);
 }
 

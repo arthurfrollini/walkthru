@@ -3,6 +3,7 @@
 import { Dialog, Slider } from "radix-ui";
 import { useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { formatTime } from "@/shared/lib/time";
+import { buttonClass } from "@/shared/ui/button";
 import { useVideo } from "../context/video-context";
 import { drawFrame } from "../lib/capture-frame";
 import { boxBetween, isUsable, type Highlight } from "../lib/highlight";
@@ -27,10 +28,10 @@ export function FramePicker({ title, time, highlight, trigger, onPick }: Props) 
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 bg-black/50" />
-        <Dialog.Content className="fixed top-1/2 left-1/2 grid max-h-[95vh] w-[min(64rem,95vw)] -translate-x-1/2 -translate-y-1/2 gap-4 overflow-auto rounded bg-white p-6">
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-[2px]" />
+        <Dialog.Content className="fixed top-1/2 left-1/2 z-50 grid max-h-[95vh] w-[min(64rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 gap-4 overflow-auto rounded-2xl border border-line bg-surface p-5 shadow-xl sm:p-6">
           <Dialog.Title className="text-lg font-semibold">{title}</Dialog.Title>
-          <Dialog.Description className="text-sm text-gray-600">
+          <Dialog.Description className="text-sm text-ink-soft">
             Move to the moment that shows the action, then drag over the screen to box what was clicked.
           </Dialog.Description>
           <FrameEditor
@@ -95,7 +96,7 @@ function FrameEditor({ url, duration, initialTime, initialHighlight, onDone }: E
           playsInline
           preload="auto"
           onLoadedData={(e) => (e.currentTarget.currentTime = time)}
-          className="w-full rounded border"
+          className="max-h-[60vh] w-full rounded-md bg-black object-contain"
           aria-label={`Recording at ${formatTime(time)}`}
         />
         <div
@@ -116,7 +117,7 @@ function FrameEditor({ url, duration, initialTime, initialHighlight, onDone }: E
       </div>
 
       <div className="flex items-center gap-3">
-        <button type="button" className="rounded border px-2 py-1 text-sm" onClick={() => seek(time - NUDGE)}>
+        <button type="button" className={buttonClass("secondary", "sm")} onClick={() => seek(time - NUDGE)}>
           −0.5s
         </button>
         <Slider.Root
@@ -127,29 +128,31 @@ function FrameEditor({ url, duration, initialTime, initialHighlight, onDone }: E
           value={[time]}
           onValueChange={([value]) => seek(value)}
         >
-          <Slider.Track className="relative h-1 grow rounded bg-gray-300">
-            <Slider.Range className="absolute h-full rounded bg-black" />
+          <Slider.Track className="relative h-1 grow rounded-full bg-line">
+            <Slider.Range className="absolute h-full rounded-full bg-brand" />
           </Slider.Track>
           <Slider.Thumb
-            className="block size-4 rounded-full border-2 border-black bg-white focus:outline-2 focus:outline-blue-500"
+            className="block h-6 w-1.5 rounded-sm bg-brand shadow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-bright"
             aria-label="Video position"
             aria-valuetext={formatTime(time)}
           />
         </Slider.Root>
-        <button type="button" className="rounded border px-2 py-1 text-sm" onClick={() => seek(time + NUDGE)}>
+        <button type="button" className={buttonClass("secondary", "sm")} onClick={() => seek(time + NUDGE)}>
           +0.5s
         </button>
-        <span className="w-12 text-sm tabular-nums">{formatTime(time)}</span>
+        <span className="rounded bg-brand-wash px-1.5 py-0.5 text-sm font-mono text-brand">
+          {formatTime(time)}
+        </span>
       </div>
 
       <div className="flex flex-wrap justify-end gap-3">
         {box && (
-          <button type="button" className="mr-auto rounded border px-3 py-2" onClick={() => setBox(undefined)}>
+          <button type="button" className={`mr-auto ${buttonClass("quiet")}`} onClick={() => setBox(undefined)}>
             Clear highlight
           </button>
         )}
-        <Dialog.Close className="rounded border px-3 py-2">Cancel</Dialog.Close>
-        <button type="button" className="rounded bg-black px-3 py-2 text-white" onClick={useFrame}>
+        <Dialog.Close className={buttonClass("secondary")}>Cancel</Dialog.Close>
+        <button type="button" className={buttonClass("primary")} onClick={useFrame}>
           Use this frame
         </button>
       </div>
@@ -162,7 +165,7 @@ export function HighlightBox({ box }: { box: Highlight }) {
     <div
       aria-hidden
       data-testid="highlight-box"
-      className="pointer-events-none absolute border-[3px] border-rose-600"
+      className="pointer-events-none absolute rounded-sm border-[3px] border-mark shadow-[0_0_0_9999px_rgb(15_23_42/0.35)]"
       style={{ left: `${box.x * 100}%`, top: `${box.y * 100}%`, width: `${box.w * 100}%`, height: `${box.h * 100}%` }}
     />
   );

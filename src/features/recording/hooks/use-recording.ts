@@ -3,6 +3,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { useAutosave, useDraftStorage, useStoredDraft } from "@/features/draft";
+import type { Phase } from "@/shared/lib/progress";
 import { toSteps, useExtract, type Extraction } from "@/features/extraction";
 import { useScript, useScriptDispatch } from "@/features/script";
 import { captureFrames, loadVideo, type LoadedVideo } from "@/features/video";
@@ -43,6 +44,15 @@ export function useRecording() {
 
   const video = probe.data ?? draft.data?.video ?? null;
 
+  // Where the run is, and since when; derived from the mutations, not stored.
+  const phase: { phase: Phase; since: number } | null = probe.isPending
+    ? { phase: "checking", since: probe.submittedAt }
+    : extraction.isPending
+      ? (extraction.stage ? { phase: extraction.stage.stage, since: extraction.stage.at } : { phase: "uploading", since: extraction.submittedAt })
+      : capture.isPending
+        ? { phase: "capturing", since: capture.submittedAt }
+        : null;
+
   // The stored draft goes first: if the page were left right after the screen
   // cleared, an unfinished delete would bring the old script back.
   async function reset() {
@@ -69,6 +79,8 @@ export function useRecording() {
     retry: () => video && start(video.file),
     video,
     restoring: draft.isPending,
+    phase,
+    startedAt: probe.submittedAt,
     probe,
     extraction,
     capture,

@@ -1,11 +1,19 @@
 import { RecordingWorkspace } from "@/features/recording";
+import { HeroArt } from "./hero-art";
 
 export default function Home() {
   return (
-    <main className="mx-auto max-w-5xl p-6">
-      <h1 className="text-2xl font-semibold">Process Recording</h1>
-      <p className="mb-6 text-gray-600">Upload a screen recording and get a test script: one step per action, with a screenshot.</p>
-      <RecordingWorkspace />
-    </main>
+    <>
+      <header className="border-b border-line">
+        <div className="mx-auto flex h-16 max-w-6xl items-center px-4 sm:px-6">
+          <span className="text-lg font-semibold tracking-tight">
+            Process Recording<span className="text-brand">.</span>
+          </span>
+        </div>
+      </header>
+      <main className="mx-auto max-w-6xl overflow-x-clip px-4 py-8 sm:px-6">
+        <RecordingWorkspace art={<HeroArt />} />
+      </main>
+    </>
   );
 }

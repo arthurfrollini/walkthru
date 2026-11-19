@@ -7,9 +7,9 @@ export function VideoPreview() {
   const video = useVideo();
   if (!video) return null;
   return (
-    <figure className="grid max-w-md gap-1">
-      <video src={video.url} controls muted playsInline className="w-full rounded border" />
-      <figcaption className="text-sm text-gray-500">{video.file.name}</figcaption>
+    <figure className="grid gap-2">
+      <video src={video.url} controls muted playsInline className="w-full rounded-md bg-black" />
+      <figcaption className="truncate text-sm text-ink-soft">{video.file.name}</figcaption>
     </figure>
   );
 }

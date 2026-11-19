@@ -30,10 +30,10 @@ test("start over asks first, then clears the draft", async ({ page }) => {
 
   await page.getByRole("button", { name: "Start over" }).click();
   await page.getByRole("button", { name: "Delete and start over" }).click();
-  await expect(page.getByRole("button", { name: "Choose a video" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Continue" })).toBeVisible();
   await expect(steps(page)).toHaveCount(0);
 
   await page.reload();
-  await expect(page.getByRole("button", { name: "Choose a video" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Continue" })).toBeVisible();
   await expect(steps(page)).toHaveCount(0);
 });
