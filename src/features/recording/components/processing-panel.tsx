@@ -5,7 +5,7 @@ import { VideoPreview } from "@/features/video";
 import { useNow } from "@/shared/hooks/use-now";
 import { estimateProgress, type Phase } from "@/shared/lib/progress";
 import { Dots } from "@/shared/ui/dots";
-import { ProgressTimeline } from "@/shared/ui/progress-timeline";
+import { ProgressBar } from "@/shared/ui/progress-bar";
 
 // What the user reads while each phase runs; the next line shows every few
 // seconds and the last one stays, so a slow run ends on "just a little longer".
@@ -56,7 +56,7 @@ export function ProcessingPanel({ phase, since, startedAt }: Props) {
             </motion.p>
           </AnimatePresence>
         </div>
-        <ProgressTimeline value={estimateProgress(phase, inPhase)} label="Analysis progress" />
+        <ProgressBar value={estimateProgress(phase, inPhase)} label="Analysis progress" />
         <p className="text-sm text-ink-soft tabular-nums">
           {seconds} seconds so far. It usually takes 20 to 60.
         </p>
