@@ -19,7 +19,7 @@ export function isUsable(box: Highlight): boolean {
   return box.w > 0.01 && box.h > 0.01;
 }
 
-const STROKE = "#e11d48";
+const STROKE = "#f59e0b";
 
 /** Draws the box onto the screenshot itself, for exports that cannot overlay it. */
 export async function burnHighlight(screenshot: string, box: Highlight): Promise<string> {
