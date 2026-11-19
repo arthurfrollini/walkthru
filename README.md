@@ -32,7 +32,7 @@ Environment:
 3. **Done:** a check draws itself, then the dialog grows into the editor at `/script`.
 4. **The editor:**
    - edit the title and every field;
-   - add, delete (with confirmation) and reorder steps, also with Alt+↑/↓;
+   - add, delete (with confirmation) and reorder steps: drag them by their handle, or use Move up/down and Alt+↑/↓;
    - click a screenshot to pick another moment of the video, and drag over it to box what was clicked.
 5. **Export to Word:** a table with #, Step, Expected result and an empty Pass / Fail column for the tester. Each screenshot sits under its step, with the box drawn into it.
 6. **The work is kept** in the browser. A reload restores it. Back on the landing, a card shows the script in progress with Open and Start over.
@@ -124,13 +124,14 @@ src/
 
 ## Tests
 
-- **Vitest (37):**
+- **Vitest (38):**
   - timestamp parsing and turning the model's answer into steps;
   - the stream reader, the reducer and the highlight geometry;
   - the progress estimate and Gemini error messages;
   - the Word document, unzipped to check its text and images.
-- **Playwright (24)** on a production build with the fake Gemini:
-  - upload, the analysis, Done, editing, reordering by keyboard, deleting;
+- **Playwright (25)** on a production build with the fake Gemini:
+  - upload, the analysis, Done, editing, deleting;
+  - reordering by drag and by keyboard;
   - re-picking a frame with a highlight;
   - exporting and opening the .docx;
   - reload and resume, start over, stopping the analysis;
