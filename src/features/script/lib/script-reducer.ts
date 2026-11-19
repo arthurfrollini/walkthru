@@ -4,7 +4,14 @@ export type ScriptAction =
   | { type: "load"; script: Script }
   | { type: "setTitle"; title: string }
   | { type: "updateStep"; id: string; patch: Partial<Pick<Step, "action" | "description" | "expectedResult">> }
-  | { type: "setScreenshot"; id: string; time: number; screenshot: string };
+  | { type: "setScreenshot"; id: string; time: number; screenshot: string }
+  | { type: "addStep"; afterId: string | null; id: string }
+  | { type: "removeStep"; id: string }
+  | { type: "moveStep"; id: string; by: -1 | 1 };
+
+function mapStep(state: Script, id: string, change: (step: Step) => Step): Script {
+  return { ...state, steps: state.steps.map((s) => (s.id === id ? change(s) : s)) };
+}
 
 export function scriptReducer(state: Script | null, action: ScriptAction): Script | null {
   if (action.type === "load") return action.script;
@@ -13,11 +20,28 @@ export function scriptReducer(state: Script | null, action: ScriptAction): Scrip
     case "setTitle":
       return { ...state, title: action.title };
     case "updateStep":
-      return { ...state, steps: state.steps.map((s) => (s.id === action.id ? { ...s, ...action.patch } : s)) };
+      return mapStep(state, action.id, (s) => ({ ...s, ...action.patch }));
     case "setScreenshot":
-      return {
-        ...state,
-        steps: state.steps.map((s) => (s.id === action.id ? { ...s, time: action.time, screenshot: action.screenshot } : s)),
-      };
+      return mapStep(state, action.id, (s) => ({ ...s, time: action.time, screenshot: action.screenshot }));
+    case "addStep": {
+      const index = state.steps.findIndex((s) => s.id === action.afterId);
+      const previous = state.steps[index];
+      // A new step starts at the previous one's moment, so it has a screenshot to re-pick from.
+      const step: Step = { id: action.id, time: previous?.time ?? 0, action: "", description: "", expectedResult: "" };
+      if (previous?.screenshot) step.screenshot = previous.screenshot;
+      const steps = [...state.steps];
+      steps.splice(index + 1, 0, step);
+      return { ...state, steps };
+    }
+    case "removeStep":
+      return { ...state, steps: state.steps.filter((s) => s.id !== action.id) };
+    case "moveStep": {
+      const from = state.steps.findIndex((s) => s.id === action.id);
+      const to = from + action.by;
+      if (from < 0 || to < 0 || to >= state.steps.length) return state;
+      const steps = [...state.steps];
+      [steps[from], steps[to]] = [steps[to], steps[from]];
+      return { ...state, steps };
+    }
   }
 }

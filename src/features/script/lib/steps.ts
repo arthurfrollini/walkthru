@@ -21,11 +21,3 @@ export function formatTime(seconds: number): string {
   const s = whole % 60;
   return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
-
-export function newId(): string {
-  return crypto.randomUUID();
-}
-
-export function emptyStep(time = 0): Step {
-  return { id: newId(), time, action: "", description: "", expectedResult: "" };
-}
