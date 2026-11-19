@@ -37,7 +37,7 @@ export function ProcessingPanel({ phase, since, startedAt }: Props) {
   return (
     <section
       aria-label="Analyzing the recording"
-      className="grid gap-6 rounded-lg border border-line bg-surface p-5 sm:p-6 md:grid-cols-[minmax(0,18rem)_1fr] md:items-center"
+      className="grid gap-6 md:grid-cols-[minmax(0,16rem)_1fr] md:items-center"
     >
       <VideoPreview />
       <div className="grid gap-4">

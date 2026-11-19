@@ -96,7 +96,7 @@ function Flow({ art }: Props) {
       <WorkspaceDialog
         open={open}
         onRequestClose={requestClose}
-        expanded={view !== "upload"}
+        expanded={view === "editor"}
         title={view === "editor" ? "Test script" : view === "processing" ? "Analyzing the recording" : "Upload a screen recording"}
         hideTitle={view === "editor"}
         description={view === "upload" ? "One process per video. The analysis starts as soon as you drop it." : undefined}
@@ -118,9 +118,7 @@ function Flow({ art }: Props) {
         )}
 
         {phase && (
-          <div className="grid min-h-full content-center">
-            <ProcessingPanel phase={phase.phase} since={phase.since} startedAt={recording.startedAt} />
-          </div>
+          <ProcessingPanel phase={phase.phase} since={phase.since} startedAt={recording.startedAt} />
         )}
 
         {view === "editor" && (
