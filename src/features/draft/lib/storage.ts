@@ -7,7 +7,7 @@ const SCRIPT = "script";
 const VIDEO = "video";
 
 let store: UseStore | undefined;
-const db = () => (store ??= createStore("process-recording", "draft"));
+const db = () => (store ??= createStore("walkthru", "draft"));
 
 export type StoredDraft = { script: Script; video: File };
 
