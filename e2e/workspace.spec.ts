@@ -1,5 +1,4 @@
-import { expect, test } from "@playwright/test";
-import { actions, loadScript, steps, upload } from "./support";
+import { actions, expect, loadScript, steps, test, upload } from "./support";
 
 test("the script gets its own address, and closing returns to the landing with a way back", async ({ page }) => {
   await loadScript(page);
@@ -34,15 +33,12 @@ test("start over from the landing clears the script", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Upload a recording" })).toBeVisible();
 });
 
-test("closing during the analysis asks first, and stopping cancels the request", async ({ page }) => {
+test("closing during the analysis asks first, and stopping cancels the request", async ({ page, gemini }) => {
   let aborted = false;
   page.on("requestfailed", (request) => {
-    if (request.url().endsWith("/api/extract")) aborted = true;
+    if (request.url().includes("generativelanguage.googleapis.com")) aborted = true;
   });
-  await page.route("/api/extract", async (route) => {
-    await new Promise((r) => setTimeout(r, 4000));
-    await route.continue().catch(() => {});
-  });
+  gemini.answer({ delay: { at: "generate", ms: 4000 } });
   await page.goto("/");
   await upload(page, "recording.mp4");
   const workspace = page.getByRole("dialog", { name: "Analyzing the recording" });

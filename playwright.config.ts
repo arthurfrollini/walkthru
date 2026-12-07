@@ -9,12 +9,12 @@ export default defineConfig({
   reporter: process.env.CI ? "github" : "list",
   use: { baseURL: `http://localhost:${PORT}`, trace: "retain-on-failure" },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
-  // The fake Gemini answers with a fixture script; GEMINI_FAKE_RESULT is read per request.
+  // Gemini is called from the browser; e2e/gemini.ts stands in for Google's API.
   webServer: {
     command: `next build && next start -p ${PORT}`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
-    env: { GEMINI_FAKE: "1", NEXT_DIST_DIR: ".next-e2e" },
+    env: { NEXT_DIST_DIR: ".next-e2e" },
     timeout: 240_000,
   },
 });

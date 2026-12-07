@@ -1,7 +1,6 @@
-import { expect, test } from "@playwright/test";
 import JSZip from "jszip";
 import { readFile } from "node:fs/promises";
-import { actions, loadScript } from "./support";
+import { actions, expect, loadScript, test } from "./support";
 
 test("exports the edited script to Word with one screenshot per step", async ({ page }) => {
   await loadScript(page);

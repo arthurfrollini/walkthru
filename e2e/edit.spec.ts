@@ -1,5 +1,4 @@
-import { expect, test } from "@playwright/test";
-import { actions, loadScript, steps, upload } from "./support";
+import { actions, expect, loadScript, steps, test, upload } from "./support";
 
 test("moves steps with the buttons and with Alt+arrows, keeping focus", async ({ page }) => {
   await loadScript(page);
@@ -40,17 +39,8 @@ test("asks before deleting a step", async ({ page }) => {
   await expect(actions(page).first()).toHaveValue('Type "Screws" in "Product"');
 });
 
-test("an empty result is an error: it explains why, offers Start over and saves nothing", async ({ page }) => {
-  await page.route("/api/extract", (route) =>
-    route.fulfill({
-      contentType: "application/x-ndjson",
-      body:
-        JSON.stringify({
-          type: "result",
-          extraction: { title: "", isScreenRecording: false, problem: "The video shows a static slide.", steps: [] },
-        }) + "\n",
-    }),
-  );
+test("an empty result is an error: it explains why, offers Start over and saves nothing", async ({ page, gemini }) => {
+  gemini.answer({ result: { title: "", isScreenRecording: false, problem: "The video shows a static slide.", steps: [] } });
   await page.goto("/");
   await upload(page, "recording.mp4");
 

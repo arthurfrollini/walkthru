@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
-import { loadScript, upload } from "./support";
+import type { Page } from "@playwright/test";
+import { expect, loadScript, test, upload } from "./support";
 
 // WCAG 2.1 A and AA rules, on every screen a user goes through. With a dialog open, only the
 // top dialog is checked: the page behind sits under the overlay, inert, and axe would measure its
@@ -26,11 +26,8 @@ test("the upload dialog has no accessibility violations", async ({ page }) => {
   expect(await violations(page, '[role="dialog"]')).toEqual([]);
 });
 
-test("the analysis has no accessibility violations", async ({ page }) => {
-  await page.route("/api/extract", async (route) => {
-    await new Promise((r) => setTimeout(r, 3000));
-    await route.continue().catch(() => {});
-  });
+test("the analysis has no accessibility violations", async ({ page, gemini }) => {
+  gemini.answer({ delay: { at: "upload", ms: 3000 } });
   await page.goto("/");
   await upload(page, "recording.mp4");
   await expect(page.getByRole("progressbar", { name: "Analysis progress" })).toBeVisible();
