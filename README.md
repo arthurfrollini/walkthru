@@ -4,6 +4,8 @@ Upload a screen recording of a business process and get back a test script: one 
 
 Consultants write these scripts by hand for user acceptance testing (UAT) and training. Walkthru drafts one from a single recording of the process.
 
+**Try it:** [walkthru-six.vercel.app](https://walkthru-six.vercel.app), with your own [Gemini API key](https://aistudio.google.com/apikey).
+
 ![The landing page](docs/landing.png)
 
 ![The editor with the steps Gemini wrote for a recorded purchase order](docs/editor.png)
