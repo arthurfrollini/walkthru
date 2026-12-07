@@ -84,7 +84,7 @@ export function buildDocument(script: DocScript): Document {
   });
   return new Document({
     title: script.title,
-    creator: "Process Recording",
+    creator: "Walkthru",
     sections: [
       {
         children: [

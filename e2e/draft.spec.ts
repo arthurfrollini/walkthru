@@ -1,5 +1,4 @@
-import { expect, test } from "@playwright/test";
-import { actions, loadScript, steps } from "./support";
+import { actions, expect, loadScript, steps, test } from "./support";
 
 test("a reload brings back the script, its screenshots and the video", async ({ page }) => {
   await loadScript(page);

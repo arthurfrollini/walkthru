@@ -1,34 +1,20 @@
+import { readApiKey } from "../lib/api-key";
+import { describeFailure } from "../lib/errors";
 import type { Extraction } from "../lib/schema";
-import { readNdjson } from "@/shared/lib/ndjson";
-import type { ExtractEvent, Stage } from "../types";
+import type { Stage } from "../types";
+import { extractSteps } from "./gemini";
 
 export class ExtractRequestError extends Error {}
 
+/** Sends the video to Gemini with the saved key; failures become messages the user can act on. */
 export async function extract(video: File, onStage: (stage: Stage) => void, signal?: AbortSignal): Promise<Extraction> {
-  const body = new FormData();
-  body.append("video", video);
-
-  let response: Response;
+  const apiKey = readApiKey();
+  if (!apiKey) throw new ExtractRequestError("Add your Gemini API key first.");
   try {
-    response = await fetch("/api/extract", { method: "POST", body, signal });
+    return await extractSteps(video, video.type, apiKey, onStage, signal);
   } catch (error) {
     if (signal?.aborted) throw error;
-    throw new ExtractRequestError("Could not reach the server. Check your connection and try again.");
+    console.error("extract failed", error);
+    throw new ExtractRequestError(describeFailure(error));
   }
-  if (!response.ok || !response.body) {
-    const data = (await response.json().catch(() => null)) as { message?: string } | null;
-    throw new ExtractRequestError(data?.message ?? "The server could not take this video. Try again.");
-  }
-
-  let result: Extraction | undefined;
-  let failure: string | undefined;
-  await readNdjson<ExtractEvent>(response.body, (event) => {
-    if (event.type === "stage") onStage(event.stage);
-    else if (event.type === "result") result = event.extraction;
-    else failure = event.message;
-  });
-
-  if (failure) throw new ExtractRequestError(failure);
-  if (!result) throw new ExtractRequestError("The analysis stopped before it finished. Try again.");
-  return result;
 }

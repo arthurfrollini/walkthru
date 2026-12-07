@@ -1,11 +1,9 @@
-import "server-only";
 import { GoogleGenAI, FileState, createPartFromUri } from "@google/genai";
+import { ExtractionError } from "../lib/errors";
 import { extractionJsonSchema, extractionSchema, type Extraction } from "../lib/schema";
 import type { Stage } from "../types";
-import { ExtractionError } from "./errors";
-import { fakeExtraction } from "./fake";
 
-export const MODEL = process.env.GEMINI_MODEL ?? "gemini-3.8-flash";
+export const MODEL = process.env.NEXT_PUBLIC_GEMINI_MODEL || "gemini-3.8-flash";
 
 // Two frames a second: clicks in business apps are quick, and the default of
 // one frame a second puts timestamps up to a second off. Videos are under
@@ -34,20 +32,18 @@ If the video is not a screen recording of someone using software, or shows no ac
 accordingly, return no steps and explain why in problem.`;
 
 
+/** Runs in the browser with the visitor's key: upload, wait until Gemini can read it, ask for the steps. */
 export async function extractSteps(
   video: Blob,
   mimeType: string,
+  apiKey: string,
   onStage: (stage: Stage) => void,
   signal?: AbortSignal,
 ): Promise<Extraction> {
-  if (process.env.GEMINI_FAKE === "1") return fakeExtraction(onStage);
-
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) throw new ExtractionError("The server is missing GEMINI_API_KEY.");
   const ai = new GoogleGenAI({ apiKey });
 
   onStage("uploading");
-  const uploaded = await ai.files.upload({ file: video, config: { mimeType } });
+  const uploaded = await ai.files.upload({ file: video, config: { mimeType, abortSignal: signal } });
   const name = uploaded.name!;
 
   try {
@@ -60,7 +56,7 @@ export async function extractSteps(
       }
       await new Promise((r) => setTimeout(r, POLL_MS));
       signal?.throwIfAborted();
-      file = await ai.files.get({ name });
+      file = await ai.files.get({ name, config: { abortSignal: signal } });
     }
     if (file.state === FileState.FAILED) {
       throw new ExtractionError("Gemini could not read this video. Check that it plays, then try again.");

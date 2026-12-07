@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { ExportButton } from "@/features/export";
-import { UploadZone } from "@/features/extraction";
+import { ApiKeyForm, ApiKeyStatus, UploadZone, useApiKey } from "@/features/extraction";
 import { ScriptEditor, ScriptProvider, useScript } from "@/features/script";
 import { VideoContext } from "@/features/video";
 import { useConfirmLeave } from "@/shared/hooks/use-confirm-leave";
@@ -47,6 +47,7 @@ function Flow({ art }: Props) {
   const recording = useRecording();
   const script = useScript();
   const pathname = usePathname();
+  const apiKey = useApiKey();
   const { extraction, capture, phase } = recording;
   useConfirmLeave(extraction.isPending || capture.isPending);
 
@@ -139,7 +140,14 @@ function Flow({ art }: Props) {
                 )}
               </div>
             )}
-            <UploadZone onPick={(file) => run(recording.start(file))} />
+            {apiKey ? (
+              <>
+                <UploadZone onPick={(file) => run(recording.start(file))} />
+                <ApiKeyStatus />
+              </>
+            ) : (
+              <ApiKeyForm />
+            )}
           </div>
         )}
 

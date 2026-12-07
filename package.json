@@ -1,5 +1,5 @@
 {
-  "name": "process-recording",
+  "name": "walkthru",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -21,7 +21,6 @@
     "radix-ui": "^1.8.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "server-only": "^0.0.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {

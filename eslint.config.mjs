@@ -13,7 +13,7 @@ const eslintConfig = defineConfig([
         {
           patterns: [
             {
-              regex: "^@/features/[^/]+/(?!server$).+",
+              regex: "^@/features/[^/]+/.+",
               message: "Import from the feature's index (@/features/<name>), not its internals.",
             },
           ],

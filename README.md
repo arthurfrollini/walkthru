@@ -1,33 +1,35 @@
-# Process Recording
+# Walkthru
 
 Upload a screen recording of a business process and get back a test script: one step per action, each with an action, a description, an expected result and a screenshot. Fix what the model got wrong, then export it to Word.
 
-Consultants write these scripts by hand for user acceptance testing (UAT) and training. The brief puts it at up to 45 minutes to document a process that takes 2 minutes to do.
+Consultants write these scripts by hand for user acceptance testing (UAT) and training. Walkthru drafts one from a single recording of the process.
+
+![The landing page](docs/landing.png)
+
+![The editor with the steps Gemini wrote for a recorded purchase order](docs/editor.png)
 
 ## Running it
 
 ```bash
 npm install
-echo "GEMINI_API_KEY=..." > .env.local
 npm run dev                 # http://localhost:3000
 ```
+
+The app asks for a Gemini API key the first time you upload; you can get a free one in [Google AI Studio](https://aistudio.google.com/apikey). The key stays in your browser's localStorage and is sent only to Google.
 
 No recording at hand? `node scripts/record-sample.mjs` records a short fake ERP session (creating a purchase order) with Playwright, to `samples/purchase-order.webm`.
 
 | Command | What it runs |
 |---|---|
 | `npm test` | Vitest unit tests |
-| `npm run e2e` | Playwright on a production build, with a fake Gemini and an axe audit |
+| `npm run e2e` | Playwright on a production build, with Google's API mocked and an axe audit |
 | `npm run lint`, `npm run typecheck` | ESLint, TypeScript |
 
-Environment:
-- `GEMINI_API_KEY` (required);
-- `GEMINI_MODEL` (default `gemini-3.8-flash`);
-- `GEMINI_FAKE=1` answers with a fixture instead of calling Gemini.
+`NEXT_PUBLIC_GEMINI_MODEL` changes the model (default `gemini-3.8-flash`).
 
 ## Using it
 
-1. **Upload a recording** opens a dialog with a drop zone. The file is checked in the browser first: type, size, length (four minutes, a little over the brief's three), whether it plays.
+1. **Upload a recording** opens a dialog. The first time, it asks for your Gemini key. The file is checked in the browser first: type, size, length (four minutes) and whether it plays.
 2. **The analysis** runs in the same dialog. The message changes with each stage, with a progress bar and the elapsed time. Closing asks first, because it cancels the analysis.
 3. **Done:** a check draws itself, then the dialog grows into the editor at `/script`.
 4. **The editor:**
@@ -39,15 +41,16 @@ Environment:
 
 ## How it works
 
+Everything runs in the browser. There is no backend: the Next.js app is static, and the browser talks to Gemini directly with the visitor's key.
+
 ```
-browser                                       Next.js route                     Gemini
+browser                                                          Gemini API
 check the file (type, size, length, plays)
-POST /api/extract ──────────────────────────→ validate
-                                              files.upload ────────────────────→ store
-  ← NDJSON {stage}                            wait until ACTIVE
-                                              generateContent (2 fps, JSON schema) → steps + MM:SS
-                                              files.delete
-  ← NDJSON {result} or {error}
+files.upload (resumable) ──────────────────────────────────────→ store
+poll files.get until ACTIVE
+generateContent (2 fps, JSON schema) ──────────────────────────→ steps + MM:SS
+files.delete
+validate the answer with zod
 seek a <video> to each timestamp, draw it on a canvas → screenshot
 editor (reducer) ⇄ draft in IndexedDB
 .docx built in the browser
@@ -59,10 +62,10 @@ Stack: Next.js 16, React 19, TypeScript, TanStack Query, Radix (`radix-ui`), Mot
 
 ```
 src/
-  app/                  layout, pages (/ and /script), landing art, /api/extract
+  app/                  layout, pages (/ and /script), landing art
   features/
     recording/          the use case: landing, workspace dialog, progress, Done, resume, start over
-    extraction/         upload zone, request and stages, Gemini schema; server/ for the API call
+    extraction/         API key, upload zone, the Gemini calls and their errors, the answer's schema
     video/              probe, frame capture, frame picker, highlight
     script/             step model, reducer, editor
     export/             Word document
@@ -79,24 +82,22 @@ src/
 |---|---|
 | Probe, extraction, screenshots, export | TanStack Query mutations (pending, error, data) |
 | The loaded video | the probe mutation's `data`, or the restored draft's |
-| Current stage and when it began | derived from the mutations; the hook records when each server stage started |
+| Current stage and when it began | derived from the mutations; the hook records when each Gemini stage started |
 | The script being edited | a reducer behind two contexts (state, dispatch); rows dispatch directly |
 | Stored draft | a query read once per page load, plus a debounced autosave |
+| The Gemini key | localStorage, read with `useSyncExternalStore` |
 | Which screen is open | the path (`/script`) for the editor; local state for the upload dialog |
 
 ## Decisions and trade-offs
 
-- **Screenshots come from the browser, not the server.**
-  - Gains: no ffmpeg and no image storage. Re-picking a frame is the same function with another time.
-  - Costs: the video has to stay in the browser, which the draft needs anyway.
-- **Gemini gives times, not pictures.** At its default of one frame a second, a timestamp can land a second off. Three things narrow that:
-  - sampling at 2 fps;
-  - a prompt asking for the moment the target is visible;
-  - the frame picker for the rest.
+- **The visitor brings their own key.**
+  - Gains: no server, no shared quota to abuse, and no 4.5 MB request limit when hosted on Vercel, since the video never passes through a function.
+  - Costs: the key lives in the browser. That is fine for a personal tool; a product with accounts would proxy the calls or use short-lived tokens.
+- **Screenshots come from the browser.** No ffmpeg and no image storage. Re-picking a frame is the same function with another time. The video has to stay in the browser, which the draft needs anyway.
+- **Gemini gives times, not pictures.** At its default of one frame a second, a timestamp can land a second off. Sampling at 2 fps, a prompt asking for the moment the target is visible, and the frame picker narrow that.
 - **Files API rather than inline video.** Inline requests top out around 20 MB, which three minutes of video can pass. The file is deleted after the call.
-- **Structured output** validated with zod on the way back, so a malformed answer becomes a clear error rather than a broken table.
-- **Streaming stages** over one request, rather than a job queue with polling. Enough for videos under three minutes.
-- **Stopping cancels for real:** the browser aborts the request and the route passes its signal to the Gemini call.
+- **Structured output** validated with zod, so a malformed answer becomes a clear error rather than a broken table.
+- **Stopping cancels the work:** polling and generateContent take the abort signal. An upload already in flight finishes, then nothing else runs and the file is deleted.
 - **The progress percentage is an estimate.** Each stage owns a slice of the bar and slows near its end. It stops at 99 until the steps arrive.
 - **`/script` is set with `history.pushState`**, so nothing remounts; a reload there restores the draft.
 - **No database, no accounts.** One draft per browser.
@@ -107,10 +108,11 @@ src/
 |---|---|
 | Not a video, too large, too long, empty, will not play | Rejected before upload, with what to do instead |
 | A file that never opens | Times out after 15 seconds, suggests MP4 |
-| No connection | "Could not reach the server" |
+| No connection | "Could not reach Gemini" |
+| A rejected key | "Gemini rejected your API key", with Remove key below |
 | Gemini cannot process the video, takes too long, is rate limited or down | A message for each, with Try again |
 | A malformed answer from the model | A clear message, with Try again |
-| A recording with no actions | Gemini's reason, and "Add a step" to write them by hand |
+| A recording with no actions | Gemini's reason, and Start over |
 | Screenshots or the Word export fail | A message, with Try again |
 | Leaving during the analysis | The browser asks to confirm |
 
@@ -124,24 +126,20 @@ src/
 
 ## Tests
 
-- **Vitest (38):**
-  - timestamp parsing and turning the model's answer into steps;
-  - the stream reader, the reducer and the highlight geometry;
-  - the progress estimate and Gemini error messages;
-  - the Word document, unzipped to check its text and images.
-- **Playwright (25)** on a production build with the fake Gemini:
+- **Vitest:** timestamp parsing and turning the model's answer into steps, the reducer and the highlight geometry, the progress estimate, Gemini error messages, and the Word document, unzipped to check its text and images.
+- **Playwright** on a production build, with `e2e/gemini.ts` standing in for Google's API (upload, status, generateContent, delete):
+  - the key form, a rejected key, and the key reaching only Google's host;
   - upload, the analysis, Done, editing, deleting;
   - reordering by drag and by keyboard;
   - re-picking a frame with a highlight;
   - exporting and opening the .docx;
   - reload and resume, start over, stopping the analysis;
   - error and empty paths, and the axe audit.
-- **Against the real API:** the recorded ERP sample gave five correct steps in about 21 seconds with `gemini-3.8-flash`.
+- **Against the real API:** the recorded ERP sample gives five correct steps in about 20 seconds with `gemini-3.8-flash`.
 
 ## Known limits and next steps
 
-- **Deploying to Vercel:** a function takes at most 4.5 MB of body, so the browser would upload straight to storage (Vercel Blob, or a resumable Gemini upload) instead of through the route.
-- **Client templates:** custom columns and the client's own Word template.
+- **Custom columns:** the client's own columns and Word template.
 - **Model-drawn boxes:** ask Gemini for the clicked element's box to pre-fill the highlight.
 - **Keyboard:** the box can only be drawn with a pointer.
 - **Unsaved edits:** an edit made in the last 400 ms before closing the tab is not saved.
@@ -149,11 +147,4 @@ src/
 
 ## How this was built
 
-With Claude Code as the coding agent.
-
-- An RFC first (`docs/rfc/0001-process-recording.md`), then one pull request per point, with atomic commits and tests.
-- I set the direction and reviewed the result in the browser as it went:
-  - scope, feature folders and where each kind of state lives;
-  - TanStack Query, Radix and Motion;
-  - the look, and the flow from landing to dialog to editor.
-- The agent wrote the code and merged each PR once lint, types, unit and e2e tests passed locally.
+With Claude Code as the coding agent: an RFC first (`docs/rfc/0001-process-recording.md`, written under the working name Process Recording), then one pull request per point, with atomic commits and tests. I set the direction and reviewed the result in the browser as it went: scope, feature folders and where each kind of state lives; TanStack Query, Radix and Motion; the look, and the flow from landing to dialog to editor.

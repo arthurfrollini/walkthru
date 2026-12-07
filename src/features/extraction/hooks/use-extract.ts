@@ -7,7 +7,7 @@ import type { Stage } from "../types";
 
 export type StageAt = { stage: Stage; at: number };
 
-/** The extraction request; `stage` says where the server is, and since when, while it runs. */
+/** The extraction request; `stage` says where Gemini is, and since when, while it runs. */
 export function useExtract() {
   const [stage, setStage] = useState<StageAt | null>(null);
   const controller = useRef<AbortController | null>(null);
@@ -19,7 +19,7 @@ export function useExtract() {
     },
     onSettled: () => setStage(null),
   });
-  /** Stops the request in flight; the server stops streaming and the mutation rejects. */
+  /** Stops the work in flight: the Gemini calls are cancelled and the mutation rejects. */
   const abort = () => controller.current?.abort();
   return { ...mutation, stage, abort };
 }

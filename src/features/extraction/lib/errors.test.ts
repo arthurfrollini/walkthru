@@ -12,8 +12,19 @@ describe("describeFailure", () => {
     expect(describeFailure(new ApiError({ message: "down", status: 503 }))).toMatch(/having trouble/);
   });
 
-  it("keeps anything else generic, without leaking details", () => {
-    expect(describeFailure(new ApiError({ message: "API key not valid", status: 400 }))).toBe(
+  it("says when the key is rejected", () => {
+    expect(describeFailure(new ApiError({ message: "API key not valid. Please pass a valid API key.", status: 400 }))).toMatch(
+      /rejected your API key/,
+    );
+    expect(describeFailure(new ApiError({ message: "permission denied", status: 403 }))).toMatch(/rejected your API key/);
+  });
+
+  it("says when Gemini cannot be reached", () => {
+    expect(describeFailure(new TypeError("Failed to fetch"))).toMatch(/Could not reach Gemini/);
+  });
+
+  it("keeps anything else generic", () => {
+    expect(describeFailure(new ApiError({ message: "bad request", status: 400 }))).toBe(
       "Something went wrong while analyzing the video. Try again.",
     );
     expect(describeFailure(new TypeError("boom"))).toBe("Something went wrong while analyzing the video. Try again.");

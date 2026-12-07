@@ -1,5 +1,4 @@
-import { expect, test } from "@playwright/test";
-import { loadScript, steps } from "./support";
+import { expect, loadScript, steps, test } from "./support";
 
 test("re-picks a step's screenshot from another moment and boxes the click", async ({ page }) => {
   await loadScript(page);
